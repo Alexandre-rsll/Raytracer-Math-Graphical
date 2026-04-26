@@ -1,0 +1,183 @@
+@startuml Raytracer
+
+
+class Vector3D {
+    ..Getters..
+    +double getX() const;
+    +double getY() const;
+    +double getZ() const;
+    ..Setters..
+    +void setX(double x);
+    +void setY(double y);
+    +void setZ(double z);
+}
+
+class Point3D {
+    ..Getters..
+    +double getX() const;
+    +double getY() const;
+    +double getZ() const;
+    ..Setters..
+    +void setX(double x);
+    +void setY(double y);
+    +void setZ(double z);
+}
+
+class Color {
+    ..Getters..
+    +double getR() const;
+    +double getG() const;
+    +double getB() const;
+    ..Setters..
+    +void setR(double r);
+    +void setG(double g);
+    +void setB(double b);
+    ..Others..
+    +std::uint8_t ir() const;
+    +std::uint8_t ig() const;
+    +std::uint8_t ib() const;
+    +void correctGamma(double gamma = 2.0);
+    +void clamp()
+}
+note right of Color
+The color is stored as values in the <b>[0.0; 1.0]</b> range.
+<u>r()</u>, <u>g()</u>, <u>b()</u> methods return values in this range.
+
+<u>ir()</u>, <u>ig()</u>, <u>ib()</u> methods return values in the <b>[0, 255]</b>.
+<u>correctgamma</u> is a utility function to rectify gamma on the color.
+<u>clamp</u> clamp the color in the range <b>[0.0; 1.0]</b>.
+end note
+
+class RayCollision  <<struct>> {
+    +Point3D hitPoint;
+    +Vector3D vecNormal;
+    +double t;
+    +bool isFrontFace;
+
+    +void setFrontFace(const Ray &ray, const Vector3D &outwardNormal);
+}
+
+class Ray {
+    +Ray(const Point3D &origin, const Vector3D &direction);
+    ..Getters..
+    +const Point3D &getOrigin() const;
+    +const Vector3D &getDirection() const;
+    ..Setters..
+    +void setOrigin(const Point3D &origin);
+    +void setDirection(const Vector3D &direction);
+    ..Others..
+    +Point3D at(double t) const;
+}
+
+interface IEntity {
+    +bool hit(const Ray &ray, const Interval &interval, RayCollision &result) const;
+}
+
+IEntityFactory ..> IEntity
+interface IEntityFactory {
+    +std::unique_ptr<IEntity> build(const ConfigNode &config) const;
+}
+
+
+IEntity <|-- SphereEntity
+class SphereEntity {
+
+}
+
+IEntity <|-- ConeEntity
+Class ConeEntity {
+
+}
+
+IEntity <|-- MeshEntity
+Class MeshEntity {
+
+}
+
+interface IMaterial {
+
+}
+
+IMaterialFactory ..> IMaterial
+interface IMaterialFactory {
+    +std::unique_ptr<IMaterial> build(const ConfigNode &config) const;
+}
+
+IMaterial <|-- GlassMaterial
+class GlassMaterial {
+
+}
+
+IMaterial <|-- MetalMaterial
+class MetalMaterial {
+
+}
+
+class Registry_T {
+    +void register(const std::string &name, std::unique_ptr<T> obj);
+    +const T &get(const std::string &name) const;
+}
+
+Registries ..> Registry_T
+class Registries {
+    +const Registry<IMaterialFatory> getMaterialFactoryRegistry() const;
+    +const Registry<IEntityFactory> getEntityFactoryRegistry() const;
+    +const Registry<IRenderer> getRendererRegistry() const;
+}
+
+Class Light {
+
+}
+
+Scene ..> Light
+Scene ..> IEntity
+Class Scene {
+    +const std::vector<std::unique_ptr<IEntity>> &getEntities() const;
+    +const std::vector<std::unique_ptr<Light>> &getLights() const;
+}
+
+class Camera {
+    +const
+}
+
+class CLIManager {
+    +void registerOption(const std::string &key, const std::string &value);
+    +void parse(std::vector<std::string> params);
+    +const std::string &getValue(const std::string &key) const;
+
+    -std::unordered_map<std::string, std::string> _registry;
+}
+
+IPlugin ..> Registries
+IPlugin ..> CLIManager
+interface IPlugin {
+    void load(Registries &registries);
+    void initialize(const CLIManager &cliManager);
+}
+
+PluginLibrary ..> IPlugin
+class PluginLibrary {
+    +void load(const std::string &path);
+    +void unload();
+    +IPlugin &getInstance();
+    -void *getSymbol(const std::string &symbol);
+    -std::optional<std::unique_ptr<IPlugin>> _plugin;
+}
+
+
+CoreEngine ..> Registries
+CoreEngine ..> CLIManager
+CoreEngine ..> PluginLibrary
+class CoreEngine {
+    +void initialize();
+    +loadPlugins();
+    +run();
+    +const Registries &getRegistries() const;
+
+    -CLIManager _cliManager;
+    -Registries _registries;
+    -std::vector<PluginLibrary> pluginLibraries;
+}
+
+
+@enduml
