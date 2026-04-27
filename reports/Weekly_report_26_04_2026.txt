@@ -1,0 +1,65 @@
+Weekly Report - 26/04/2026
+
+Date: 26/04/2026
+Meeting type: Weekly project meeting
+Participants: Alexandre, Nathan, Orion and Maksymilian
+
+Subject:
+The goal of this weekly meeting was to define the base structure of the project.
+We mainly focused on the UML design, the GitHub project organization,
+and the distribution of tasks so that every member could clearly understand what had to be done.
+
+Summary of the meeting:
+During this weekly meeting, we discussed the first important technical and organizational decisions for the project.
+The main objective was to make sure that the whole team agreed on the project architecture before starting the implementation.
+
+We started by talking about the UML. The purpose was to define the main classes, their responsibilities,and the relationships between them.
+This helped us clarify how the different parts of the project should interact with each other and avoid misunderstandings during development.
+
+We also discussed the GitHub project setup. The goal was to organize the repository properly and make sure that every member knew how to follow the workflow.
+This included task management, branches, issues, and the way we should collaborate on the project.
+
+Important points discussed:
+
+1. Use of templates
+We agreed that templates should be used for generic structures such as:
+- Vecteur de n
+- Point de n
+
+Using templates will allow us to avoid code duplication and make the code more flexible.
+This is especially useful for mathematical objects that can exist in different dimensions.
+
+2. Multithreading
+We discussed how multithreading could be used in the project.
+The idea is to separate some parts of the program into different threads if needed, in order to improve performance and keep the architecture clean.
+
+However, we also agreed that multithreading should only be used where it is really useful.
+
+3. Dynamic library loading
+Another important topic was the dlLoader. We talked about the possibility of modifying our dlLoader so that it can correctly load dynamic libraries.
+
+This point is important because dynamic loading could allow the project to be more modular.
+Each part could potentially be loaded separately depending on the needs of the program.
+
+Decisions taken:
+
+- The project base will be built around a clear UML structure.
+- The GitHub project will be used to organize tasks and help every member know what to do.
+- Templates will be used for generic mathematical structures like vectors and points.
+- Multithreading will be considered for parts of the project where it brings a real advantage.
+- The dlLoader may need to be modified to support the loading of dynamic libraries.
+
+Next steps:
+
+- Finalize the UML.
+- Set up and organize the GitHub project.
+- Define the first tasks for each member.
+- Start implementing the base classes.
+- Check how templates should be implemented for vectors and points.
+
+
+Conclusion:
+
+This weekly meeting allowed the team to agree on the first technical bases of the project.
+The discussion helped clarify the architecture, the organization of the work, and some important implementation choices.
+The next objective is to finalize the UML and start developing the main structure of the project.
