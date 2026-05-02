@@ -7,7 +7,8 @@
 
 #ifndef VECTOR3X_HPP
     #define VECTOR3X_HPP
-#include <iosfwd>
+
+    #include <iosfwd>
 
 namespace raytracer {
 
