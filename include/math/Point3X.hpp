@@ -10,7 +10,7 @@
 
     #include <iosfwd>
     #include <type_traits>
-    #include "Vector3X.hpp"
+    #include "../Vector3X.hpp"
 
 namespace raytracer {
 

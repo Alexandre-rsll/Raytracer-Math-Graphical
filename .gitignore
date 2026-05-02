@@ -141,3 +141,4 @@ CMakeUserPresets.json
 
 #Raytracer Project
 raytracer
+!raytracer/
