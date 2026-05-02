@@ -11,7 +11,7 @@
     #include <iosfwd>
     #include <type_traits>
 
-namespace raytracer {
+namespace math {
 
     template<typename T>
     class Point3X;
