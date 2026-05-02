@@ -140,3 +140,4 @@ _deps
 CMakeUserPresets.json
 
 #Raytracer Project
+raytracer
