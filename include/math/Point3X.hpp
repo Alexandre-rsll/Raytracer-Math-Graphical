@@ -8,8 +8,7 @@
 #ifndef POINT3X_HPP_
     #define POINT3X_HPP_
 
-    #include <iosfwd>
-    #include <type_traits>
+    #include <ostream>
     #include "Vector3X.hpp"
 
 namespace math {
