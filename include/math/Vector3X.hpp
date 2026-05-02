@@ -99,6 +99,20 @@ namespace math {
             return *this;
         }
 
+        [[nodiscard]] double dot(const Vector3X &other) const noexcept
+        {
+            return _x * other._x + _y * other._y + _z * other._z;
+        }
+
+        [[nodiscard]] Vector3X cross(const Vector3X &other) const noexcept
+        {
+            return Vector3X(
+                _y * other._z - _z * other._y,
+                _z * other._x - _x * other._z,
+                _x * other._y - _y * other._x
+            );
+        }
+
     private:
         T _x{};
         T _y{};
