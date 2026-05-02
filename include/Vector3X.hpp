@@ -5,54 +5,69 @@
 ** Vector3X
 */
 
-#ifndef VECTOR3X_HPP
-    #define VECTOR3X_HPP
+#ifndef VECTOR3X_HPP_
+    #define VECTOR3X_HPP_
 
     #include <iosfwd>
+    #include <type_traits>
 
 namespace raytracer {
 
     template<typename T>
+    class Point3X;
+
+    template<typename T>
     class Vector3X {
     public:
-        Vector3X(T x, T y, T z) noexcept : _x(x), _y(y), _z(z) { }
-        Vector3X() noexcept : _x(0), _y(0), _z(0) { }
+        static_assert(std::is_arithmetic_v<T>, "Vector3X<T> requires an arithmetic type");
+
+        using value_type = T;
+
+        constexpr Vector3X() noexcept = default;
+
+        constexpr Vector3X(T x, T y, T z) noexcept
+            : _x(x), _y(y), _z(z)
+        {
+        }
+
         ~Vector3X() noexcept = default;
 
-        [[nodiscard]] inline T getX() const noexcept { return _x; };
-        [[nodiscard]] inline T getY() const noexcept { return _y; };
-        [[nodiscard]] inline T getZ() const noexcept { return _z; };
+        [[nodiscard]] constexpr T getX() const noexcept { return _x; }
+        [[nodiscard]] constexpr T getY() const noexcept { return _y; }
+        [[nodiscard]] constexpr T getZ() const noexcept { return _z; }
 
-        inline void setX(T x) noexcept { _x = x; }
-        inline void setY(T y) noexcept { _y = y; }
-        inline void setZ(T z) noexcept { _z = z; }
+        constexpr void setX(T x) noexcept { _x = x; }
+        constexpr void setY(T y) noexcept { _y = y; }
+        constexpr void setZ(T z) noexcept { _z = z; }
 
-        [[nodiscard]] inline Vector3X operator+(const Vector3X &other) const noexcept
+        [[nodiscard]] constexpr Point3X<T> toPoint() const noexcept;
+
+        [[nodiscard]] constexpr Vector3X operator+(const Vector3X &other) const noexcept
         {
-            return Vector3D(_x + other._x, _y + other._y, _z + other._z);
+            return {_x + other._x, _y + other._y, _z + other._z};
         }
 
-        [[nodiscard]] inline Vector3X operator-(const Vector3X &other) const noexcept
+        [[nodiscard]] constexpr Vector3X operator-(const Vector3X &other) const noexcept
         {
-            return Vector3D(_x - other._x, _y - other._y, _z - other._z);
+            return {_x - other._x, _y - other._y, _z - other._z};
         }
 
-        [[nodiscard]] inline Vector3X operator-() const noexcept
+        [[nodiscard]] constexpr Vector3X operator-() const noexcept
         {
-            return Vector3D(-_x, -_y, -_z);
+            return {-_x, -_y, -_z};
         }
 
-        [[nodiscard]] inline Vector3X operator/(T divisor) const noexcept
+        [[nodiscard]] constexpr Vector3X operator*(T scalar) const noexcept
         {
-            return Vector3D(_x / divisor, _y / divisor, _z / divisor);
+            return {_x * scalar, _y * scalar, _z * scalar};
         }
 
-        [[nodiscard]] inline Vector3X operator*(T multiplier) const noexcept
+        [[nodiscard]] constexpr Vector3X operator/(T scalar) const noexcept
         {
-            return Vector3D(_x * multiplier, _y * multiplier, _z * multiplier);
+            return {_x / scalar, _y / scalar, _z / scalar};
         }
 
-        inline Vector3X &operator+=(const Vector3X &other) noexcept
+        constexpr Vector3X &operator+=(const Vector3X &other) noexcept
         {
             _x += other._x;
             _y += other._y;
@@ -60,7 +75,7 @@ namespace raytracer {
             return *this;
         }
 
-        inline Vector3X &operator-=(const Vector3X &other) noexcept
+        constexpr Vector3X &operator-=(const Vector3X &other) noexcept
         {
             _x -= other._x;
             _y -= other._y;
@@ -68,47 +83,47 @@ namespace raytracer {
             return *this;
         }
 
-        inline Vector3X &operator/=(T divisor) noexcept
+        constexpr Vector3X &operator*=(T scalar) noexcept
         {
-            _x /= divisor;
-            _y /= divisor;
-            _z /= divisor;
+            _x *= scalar;
+            _y *= scalar;
+            _z *= scalar;
             return *this;
         }
 
-        inline Vector3X &operator*=(T multiplier) noexcept
+        constexpr Vector3X &operator/=(T scalar) noexcept
         {
-            _x *= multiplier;
-            _y *= multiplier;
-            _z *= multiplier;
+            _x /= scalar;
+            _y /= scalar;
+            _z /= scalar;
             return *this;
         }
 
     private:
-        T _x;
-        T _y;
-        T _z;
+        T _x{};
+        T _y{};
+        T _z{};
     };
+
+    template<typename T>
+    [[nodiscard]] constexpr Vector3X<T> operator*(T scalar, const Vector3X<T> &vector) noexcept
+    {
+        return vector * scalar;
+    }
+
+    template<typename T>
+    inline std::ostream &operator<<(std::ostream &out, const Vector3X<T> &v)
+    {
+        return out << "Vector3X{x=" << v.getX()
+                   << ", y=" << v.getY()
+                   << ", z=" << v.getZ()
+                   << "}";
+    }
 
     using Vector3d = Vector3X<double>;
     using Vector3i = Vector3X<int>;
     using Vector3u = Vector3X<unsigned int>;
 
-    inline std::ostream &operator<<(std::ostream &out, const Vector3i &v)
-    {
-        return out << "Vector3i{x=" << v.getX() << ", y=" << v.getY() << ", z=" << v.getZ() << "}";
-    }
+}
 
-    inline std::ostream &operator<<(std::ostream &out, const Vector3d &v)
-    {
-        return out << "Vector3d{x=" << v.getX() << ", y=" << v.getY() << ", z=" << v.getZ() << "}";
-    }
-
-    inline std::ostream &operator<<(std::ostream &out, const Vector3u &v)
-    {
-        return out << "Vector3u{x=" << v.getX() << ", y=" << v.getY() << ", z=" << v.getZ() << "}";
-    }
-
-};
-
-#endif //VECTOR3X_HPP
+#endif // VECTOR3X_HPP_
