@@ -114,7 +114,7 @@ class MetalMaterial {
 }
 
 class Registry_T {
-    +void register(const std::string &name, std::unique_ptr<T> obj);
+    +void addToRegistry(const std::string &name, std::unique_ptr<T> obj);
     +const T &get(const std::string &name) const;
 }
 
