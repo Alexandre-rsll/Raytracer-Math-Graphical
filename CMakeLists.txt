@@ -12,6 +12,13 @@ add_executable(${PROJECT_NAME})
 
 add_subdirectory(src)
 
+find_library(LIBCONFIGPP_LIBRARY config++ REQUIRED)
+
+target_link_libraries(${PROJECT_NAME}
+        PRIVATE
+        ${LIBCONFIGPP_LIBRARY}
+)
+
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy
         $<TARGET_FILE:${PROJECT_NAME}>
