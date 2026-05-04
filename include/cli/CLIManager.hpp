@@ -1,0 +1,36 @@
+/*
+** EPITECH PROJECT, 2026
+** raytracer
+** File description:
+** CLIManager
+*/
+
+#ifndef CLIMANAGER_HPP
+    #define CLIMANAGER_HPP
+
+    #include <unordered_map>
+    #include <vector>
+
+    #include "cli/CLIOption.hpp"
+    #include "cli/CLIOptionConfig.hpp"
+
+namespace cli {
+
+    class CLIManager {
+    public:
+        explicit CLIManager() = default;
+        ~CLIManager() = default;
+
+        void registerConfigOption(const CLIOption &configOption);
+        void parse(const std::vector<std::string> &params);
+        bool hasConfig(const std::string &key) const;
+        const CLIOptionConfig &getConfig(const std::string &key) const;
+
+    private:
+        std::vector<CLIOption> _options;
+        std::unordered_map<std::string, CLIOptionConfig> _results;
+    };
+
+}
+
+#endif //CLIMANAGER_HPP
