@@ -13,6 +13,7 @@ add_compile_options(-ffile-prefix-map=${CMAKE_SOURCE_DIR}=.)
 add_executable(${PROJECT_NAME})
 
 add_subdirectory(src)
+add_subdirectory(plugins)
 
 find_library(LIBCONFIGPP_LIBRARY config++ REQUIRED)
 
