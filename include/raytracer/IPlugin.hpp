@@ -1,0 +1,25 @@
+/*
+** EPITECH PROJECT, 2026
+** raytracer
+** File description:
+** IPlugin
+*/
+
+#ifndef IPLUGIN_HPP
+    #define IPLUGIN_HPP
+
+    #include "cli/CLIManager.hpp"
+    #include "raytracer/Registries.hpp"
+
+namespace raytracer {
+    class IPlugin {
+    public:
+        virtual ~IPlugin() = default;
+
+        virtual void load(Registries &registries) = 0;
+        virtual void initialize(const cli::CLIManager &cliManager);
+    };
+
+}
+
+#endif //IPLUGIN_HPP
