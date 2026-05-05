@@ -17,6 +17,10 @@ endif()
 
 add_library(${PROJECT_NAME} SHARED)
 
+set_target_properties(${PROJECT_NAME} PROPERTIES
+        PREFIX ""
+)
+
 add_subdirectory(src)
 
 option(DBG "Debug mode" OFF)
@@ -26,13 +30,27 @@ if (DBG)
     add_compile_definitions(DBG)
 endif ()
 
-find_package(libconfig CONFIG REQUIRED)
+find_package(libconfig CONFIG QUIET)
 
-target_link_libraries(${PROJECT_NAME}
-    PRIVATE
-    libconfig::libconfig
-)
+if (TARGET libconfig::libconfig)
+    target_link_libraries(${PROJECT_NAME} PRIVATE libconfig::libconfig)
 
+else()
+    find_package(PkgConfig QUIET)
+
+    if (PkgConfig_FOUND)
+        pkg_check_modules(LIBCONFIG REQUIRED libconfig++)
+
+        target_include_directories(${PROJECT_NAME} PRIVATE ${LIBCONFIG_INCLUDE_DIRS})
+        target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBCONFIG_LIBRARIES})
+
+    else()
+        find_library(LIBCONFIG_LIBRARY config++ REQUIRED)
+
+        target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBCONFIG_LIBRARY})
+    endif()
+
+endif()
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy
@@ -40,7 +58,7 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         ${PROJECT_SOURCE_DIR}/../$<TARGET_FILE_NAME:${PROJECT_NAME}>
 )
 
-set(COPIED_LIB "${PROJECT_SOURCE_DIR}/../${CMAKE_SHARED_LIBRARY_PREFIX}${PROJECT_NAME}.${CMAKE_SHARED_LIBRARY_SUFFIX}")
+set(COPIED_LIB "${PROJECT_SOURCE_DIR}/../${PROJECT_NAME}${CMAKE_SHARED_LIBRARY_SUFFIX}")
 
 add_custom_target(extra_clean_${PROJECT_NAME}
         COMMAND ${CMAKE_COMMAND} -E remove -f ${COPIED_LIB}

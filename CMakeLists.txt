@@ -17,12 +17,27 @@ add_executable(${PROJECT_NAME})
 add_subdirectory(src)
 add_subdirectory(plugins)
 
-find_package(libconfig CONFIG REQUIRED)
+find_package(libconfig CONFIG QUIET)
 
-target_link_libraries(${PROJECT_NAME}
-    PRIVATE
-    libconfig::libconfig
-)
+if (TARGET libconfig::libconfig)
+    target_link_libraries(${PROJECT_NAME} PRIVATE libconfig::libconfig)
+
+else()
+    find_package(PkgConfig QUIET)
+
+    if (PkgConfig_FOUND)
+        pkg_check_modules(LIBCONFIG REQUIRED libconfig++)
+
+        target_include_directories(${PROJECT_NAME} PRIVATE ${LIBCONFIG_INCLUDE_DIRS})
+        target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBCONFIG_LIBRARIES})
+
+    else()
+        find_library(LIBCONFIG_LIBRARY config++ REQUIRED)
+
+        target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBCONFIG_LIBRARY})
+    endif()
+
+endif()
 
 option(DBG "Debug mode" OFF)
 
