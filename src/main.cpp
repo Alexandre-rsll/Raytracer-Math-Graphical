@@ -5,8 +5,6 @@
 ** main
 */
 
-#include <iostream>
-
 #include "raytracer/APluginLibrary.hpp"
 #include "raytracer/CoreEngine.hpp"
 #include "raytracer/PluginLibraryFactory.hpp"
@@ -20,7 +18,7 @@ int main(const int argc, char const *const *argv)
         params.emplace_back(argv[i]);
     }
 
-    core.initialize(params);
     core.loadPlugins("plugins");
+    core.initialize(params);
     return 0;
 }

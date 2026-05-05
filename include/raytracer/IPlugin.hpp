@@ -18,6 +18,7 @@ namespace raytracer {
 
         virtual void load(Registries &registries) = 0;
         virtual void initialize(const cli::CLIManager &cliManager) = 0;
+        [[nodiscard]] virtual const std::string &getName() const = 0;
     };
 
 }

@@ -14,6 +14,18 @@
 namespace raytracer {
     void CoreEngine::initialize(const std::vector<std::string> &params)
     {
+        for (auto &pluginLibrary : _plugins) {
+            IPlugin &plugin = pluginLibrary->getInstance();
+            try {
+                _logger.info() << "Initializing '" << plugin.getName() << "'..." << std::endl;
+                plugin.initialize(_cliManager);
+                _logger.info() << "'" << plugin.getName() << "' initialized" << std::endl;
+
+            } catch (const std::exception &e) {
+                _logger.error() << "Impossible to initialize the '" << plugin.getName() << "' plugin because : " << e.what() << std::endl;
+            }
+        }
+
 
     }
 
@@ -30,16 +42,12 @@ namespace raytracer {
                     library->load(entry.path());
                     _plugins.push_back(std::move(library));
                     _logger.info() << "Plugin's Library " << entry.path() << " loaded !" << std::endl;
-                    _logger.info() << "Plugin " << entry.path() << " loading..." << std::endl;
+                    _logger.info() << "Creating instance of the plugin at " << entry.path() << "..." << std::endl;
                     IPlugin &plugin = _plugins.back()->getInstance();
-                    plugin.load(_registries);
-                    _logger.info() << "Plugin " << entry.path() << " loaded !" << std::endl;
-                    _logger.info() << "Plugin " << entry.path() << " initializing..." << std::endl;
-                    plugin.initialize(_cliManager);
-                    _logger.info() << "Plugin " << entry.path() << " initialized !" << std::endl;
+                    _logger.info() << "Instance of the '" << plugin.getName() << "' plugin created !" << std::endl;
 
                 } catch (const std::exception &e) {
-                    _logger.error() << "Impossible to load the " << entry.path() << " plugin because: " << e.what() << std::endl;
+                    _logger.error() << "Impossible to create the " << entry.path() << " plugin instance because: " << e.what() << std::endl;
                 }
             }
         } catch (std::exception &e) {
