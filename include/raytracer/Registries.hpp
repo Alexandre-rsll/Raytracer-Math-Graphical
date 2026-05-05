@@ -8,6 +8,10 @@
 #ifndef REGISTRIES_HPP
     #define REGISTRIES_HPP
 
+    #include <iostream>
+
+    #include "helper/TypeNameHelper.hpp"
+    #include "logger/Logger.hpp"
     #include "raytracer/IEntityFactory.hpp"
     #include "raytracer/IRenderer.hpp"
     #include "raytracer/Registry.hpp"
@@ -19,8 +23,15 @@ namespace raytracer {
 
     class Registries {
     public:
-        Registries() = default;
-        ~Registries() = default;
+        Registries() : _logger(logger::classicOut)
+        {
+            _logger.debug() << "Registries created !" << std::endl;
+        };
+        ~Registries()
+        {
+            _logger.debug() << "Registries destructed !" << std::endl;
+
+        };
 
         EntityFactoryRegistry &getEntityFactoryRegistry() noexcept { return _entityFactoryRegistry; };
         RendererRegistry &getRendererRegistry() noexcept { return _rendererRegistry; };
@@ -28,6 +39,8 @@ namespace raytracer {
     private:
         EntityFactoryRegistry _entityFactoryRegistry;
         RendererRegistry _rendererRegistry;
+
+        logger::Logger _logger;
     };
 }
 

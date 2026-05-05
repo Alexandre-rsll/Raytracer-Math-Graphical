@@ -17,9 +17,19 @@ namespace raytracer {
     template<typename T>
     class Registry {
     public:
-        explicit Registry() = default;
+        explicit Registry() : _logger(logger::classicOut)
+        {
+            _logger.debug() << "Registry created !" << std::endl;
+        };
+
+        ~Registry()
+        {
+            _logger.debug() << "Registry destroyed !" << std::endl;
+        }
+
         void addToRegistry(const std::string &name, std::unique_ptr<T> obj)
         {
+            _logger.info() << "Registering '" << name <<"'" << std::endl;
             _registry[name] = obj;
         }
 
@@ -30,6 +40,8 @@ namespace raytracer {
 
     private:
         std::unordered_map<std::string, std::unique_ptr<T>> _registry;
+
+        logger::Logger _logger;
     };
 }
 
