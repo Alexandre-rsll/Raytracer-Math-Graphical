@@ -13,12 +13,13 @@
 
     #include "cli/CLIOption.hpp"
     #include "cli/CLIOptionConfig.hpp"
+    #include "logger/Logger.hpp"
 
 namespace cli {
 
     class CLIManager {
     public:
-        explicit CLIManager() = default;
+        explicit CLIManager() : _logger(logger::classicOut) {};
         ~CLIManager() = default;
 
         void registerConfigOption(const CLIOption &configOption);
@@ -29,6 +30,7 @@ namespace cli {
     private:
         std::vector<CLIOption> _options;
         std::unordered_map<std::string, CLIOptionConfig> _results;
+        logger::Logger _logger;
     };
 
 }
