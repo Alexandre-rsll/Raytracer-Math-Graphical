@@ -14,13 +14,13 @@
 
     #if defined(__unix__)
         #include "raytracer/UnixPluginLibrary.hpp"
-        static const inline std::string LIB_EXTENSION = "so";
+        static const inline std::string LIB_EXTENSION = ".so";
     #elif defined(__APPLE__)
         #include "raytracer/UnixPluginLibrary.hpp"
-        static const inline std::string LIB_EXTENSION = "dylib";
+        static const inline std::string LIB_EXTENSION = ".dylib";
     #elif defined(_WIN32)
         #include "raytracer/WindowsPluginLibrary.hpp"
-        static const inline std::string LIB_EXTENSION = "dll";
+        static const inline std::string LIB_EXTENSION = ".dll";
     #endif
 
 namespace raytracer {

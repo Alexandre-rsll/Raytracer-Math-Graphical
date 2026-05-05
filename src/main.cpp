@@ -8,25 +8,19 @@
 #include <iostream>
 
 #include "raytracer/APluginLibrary.hpp"
+#include "raytracer/CoreEngine.hpp"
 #include "raytracer/PluginLibraryFactory.hpp"
 
 int main(const int argc, char const *const *argv)
 {
-    (void) argc;
-    (void) argv;
+    raytracer::CoreEngine core;
+    std::vector<std::string> params(argc - 1);
 
-    try {
-        std::unique_ptr<raytracer::APluginLibrary> plib = raytracer::PluginLibraryFactory::buildForDistrib();
-        plib->load("plugins/primitivesPL.dll");
-        raytracer::IPlugin &plugin = plib->getInstance();
-        raytracer::Registries reg;
-        plugin.load(reg);
-        plib->unload();
-    } catch (const raytracer::PluginLibraryException &e) {
-        std::cout << e.what() << std::endl;
+    for (std::uint32_t i = 1; i < argc; i++) {
+        params.emplace_back(argv[i]);
     }
 
-
-    std::cout << "Hello World!" << std::endl;
+    core.initialize(params);
+    core.loadPlugins("plugins");
     return 0;
 }
