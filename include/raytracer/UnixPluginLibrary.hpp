@@ -8,6 +8,8 @@
 #ifndef UNIXPLUGINLIBRARY_HPP
     #define UNIXPLUGINLIBRARY_HPP
 
+    #include <dlfcn.h>
+
     #include "raytracer/APluginLibrary.hpp"
 
 namespace raytracer {
@@ -25,9 +27,38 @@ namespace raytracer {
         ~UnixPluginLibrary() override = default;
 
     protected:
-        void _loadLibrary(const std::string &path) override;
-        void _unloadLibrary() override;
-        void *_getSymbol(const std::string &symbol) override;
+        void _loadLibrary(const std::string &path) override
+        {
+            if (_handler) {
+                throw UnixPluginLibraryException("Library already loaded");
+            }
+            this->_handler = dlopen(path.c_str(), RTLD_LAZY);
+            if (!this->_handler) {
+                throw UnixPluginLibraryException(dlerror());
+            }
+        }
+
+        void _unloadLibrary() override
+        {
+            if (!_handler) {
+                return;
+            }
+            if (dlclose(this->_handler)) {
+                throw UnixPluginLibraryException(dlerror());
+            }
+        }
+
+        void *_getSymbol(const std::string &symbol) override
+        {
+            if (!_handler) {
+                throw UnixPluginLibraryException("Library is not loaded");
+            }
+            void *sym = dlsym(_handler, symbol.c_str());
+            if (!sym) {
+                throw UnixPluginLibraryException(dlerror());
+            }
+            return sym;
+        }
 
     private:
         void *_handler;

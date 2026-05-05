@@ -8,7 +8,7 @@
 #include <iostream>
 
 #include "raytracer/APluginLibrary.hpp"
-#include "raytracer/UnixPluginLibrary.hpp"
+#include "raytracer/PluginLibraryFactory.hpp"
 
 int main(const int argc, char const *const *argv)
 {
@@ -16,7 +16,7 @@ int main(const int argc, char const *const *argv)
     (void) argv;
 
     try {
-        raytracer::APluginLibrary *plib =  reinterpret_cast<raytracer::APluginLibrary *>(new raytracer::UnixPluginLibrary());
+        std::unique_ptr<raytracer::APluginLibrary> plib = raytracer::PluginLibraryFactory::buildForDistrib();
         plib->load("plugins/libprimitivesPL.so");
         raytracer::IPlugin &plugin = plib->getInstance();
         raytracer::Registries reg;
