@@ -17,6 +17,7 @@ namespace raytracer {
     template<typename T>
     class Registry {
     public:
+        explicit Registry() = default;
         void addToRegistry(const std::string &name, std::unique_ptr<T> obj)
         {
             _registry[name] = obj;
