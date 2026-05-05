@@ -5,6 +5,7 @@ project(${PROJECT_NAME})
 add_subdirectory(raytracer/)
 add_subdirectory(math/)
 add_subdirectory(cli/)
+add_subdirectory(logger/)
 
 target_sources(${PROJECT_NAME}
     PRIVATE
