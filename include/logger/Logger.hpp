@@ -70,6 +70,8 @@ namespace logger {
         int overflow(const int c) override { return c; }
     };
 
+    static std::ostream &classicOut = std::cout;
+
     class Logger {
     public:
         explicit Logger(
@@ -83,7 +85,7 @@ namespace logger {
           _nullStream(&_nullBuffer) {}
 
         explicit Logger(
-            std::ostream &stream,
+            std::ostream &stream = classicOut,
             const LevelPower minLevel = DEFAULT_LEVEL.getLevelPower(),
             const std::source_location location = std::source_location::current()
         )
@@ -113,8 +115,6 @@ namespace logger {
         NullBuffer _nullBuffer;
         std::ostream _nullStream;
     };
-
-    static std::ostream &classicOut = std::cout;
 
 }
 
