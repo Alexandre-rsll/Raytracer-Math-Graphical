@@ -8,11 +8,21 @@ set(CMAKE_CXX_STANDARD 20)
 
 include_directories(include)
 
+add_compile_options(-ffile-prefix-map=${CMAKE_SOURCE_DIR}=.)
+
 add_executable(${PROJECT_NAME})
 
 add_subdirectory(src)
 
 find_library(LIBCONFIGPP_LIBRARY config++ REQUIRED)
+
+option(DBG "Debug mode" OFF)
+
+if (DBG)
+    message("DEBUG MODE")
+    add_compile_definitions(DBG)
+endif ()
+
 
 target_link_libraries(${PROJECT_NAME}
         PRIVATE
