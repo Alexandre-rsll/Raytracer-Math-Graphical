@@ -20,8 +20,8 @@ namespace logger {
 
     using LevelPower = std::uint32_t;
 
-    struct Color {
-        explicit Color(
+    struct LogColor {
+        explicit LogColor(
             const std::uint8_t r,
             const std::uint8_t g,
             const std::uint8_t b
@@ -40,23 +40,23 @@ namespace logger {
         explicit Level(
             std::string name,
             const LevelPower levelPower,
-            const Color color
+            const LogColor color
         ) : _name(std::move(name)), _levelPower(levelPower), _color(color) {}
 
         [[nodiscard]] const std::string &getName() const { return _name; }
         [[nodiscard]] LevelPower getLevelPower() const { return _levelPower; }
-        [[nodiscard]] const std::optional<Color> &getColor() const { return _color; }
+        [[nodiscard]] const std::optional<LogColor> &getColor() const { return _color; }
 
     private:
         std::string _name;
         LevelPower _levelPower;
-        std::optional<Color> _color;
+        std::optional<LogColor> _color;
     };
 
-    static const auto DEBUG = Level("DEBUG", 0, Color(50, 255, 80));
+    static const auto DEBUG = Level("DEBUG", 0, LogColor(50, 255, 80));
     static const auto INFO = Level("INFO", 10);
-    static const auto WARN = Level("WARN", 20, Color(255, 165, 0));
-    static const auto ERROR = Level("ERROR", 30, Color(255, 0, 0));
+    static const auto WARN = Level("WARN", 20, LogColor(255, 165, 0));
+    static const auto ERROR = Level("ERROR", 30, LogColor(255, 0, 0));
 
     #ifdef DBG
         static const Level &DEFAULT_LEVEL = DEBUG;
