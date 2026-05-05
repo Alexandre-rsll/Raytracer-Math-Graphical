@@ -16,8 +16,10 @@
         #include "raytracer/UnixPluginLibrary.hpp"
         static const inline std::string LIB_EXTENSION = "so";
     #elif defined(__APPLE__)
+        #include "raytracer/UnixPluginLibrary.hpp"
         static const inline std::string LIB_EXTENSION = "dylib";
     #elif defined(_WIN32)
+        #include "raytracer/WindowsPluginLibrary.hpp"
         static const inline std::string LIB_EXTENSION = "dll";
     #endif
 
@@ -39,9 +41,9 @@ namespace raytracer {
             #if defined(__unix__)
                 return std::unique_ptr<APluginLibrary>(reinterpret_cast<APluginLibrary *>(new UnixPluginLibrary()));
             #elif defined(__APPLE__)
-                throw PluginLibraryFactoryException("MacOS not implemented yet !");
+                return std::unique_ptr<APluginLibrary>(reinterpret_cast<APluginLibrary *>(new UnixPluginLibrary()));
             #elif defined(_WIN32)
-                throw PluginLibraryFactoryException("Windows OS not implemented yet !");
+                return std::unique_ptr<APluginLibrary>(reinterpret_cast<APluginLibrary *>(new WindowsPluginLibrary()));
             #else
                 throw PluginLibraryFactoryException("Unknown OS distribution");
             #endif
