@@ -17,7 +17,7 @@ namespace raytracer {
         virtual ~IPlugin() = default;
 
         virtual void load(Registries &registries) = 0;
-        virtual void initialize(const cli::CLIManager &cliManager);
+        virtual void initialize(const cli::CLIManager &cliManager) = 0;
     };
 
 }
