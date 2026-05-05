@@ -8,14 +8,21 @@ set(CMAKE_CXX_STANDARD 20)
 
 include_directories(include)
 
-add_compile_options(-ffile-prefix-map=${CMAKE_SOURCE_DIR}=.)
+if (NOT MSVC)
+    add_compile_options(-ffile-prefix-map=${CMAKE_SOURCE_DIR}=.)
+endif()
 
 add_executable(${PROJECT_NAME})
 
 add_subdirectory(src)
 add_subdirectory(plugins)
 
-find_library(LIBCONFIGPP_LIBRARY config++ REQUIRED)
+find_package(libconfig CONFIG REQUIRED)
+
+target_link_libraries(${PROJECT_NAME}
+    PRIVATE
+    libconfig::libconfig
+)
 
 option(DBG "Debug mode" OFF)
 
@@ -23,12 +30,6 @@ if (DBG)
     message("DEBUG MODE")
     add_compile_definitions(DBG)
 endif ()
-
-
-target_link_libraries(${PROJECT_NAME}
-        PRIVATE
-        ${LIBCONFIGPP_LIBRARY}
-)
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy

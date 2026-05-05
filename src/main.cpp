@@ -17,7 +17,7 @@ int main(const int argc, char const *const *argv)
 
     try {
         std::unique_ptr<raytracer::APluginLibrary> plib = raytracer::PluginLibraryFactory::buildForDistrib();
-        plib->load("plugins/libprimitivesPL.so");
+        plib->load("plugins/primitivesPL.dll");
         raytracer::IPlugin &plugin = plib->getInstance();
         raytracer::Registries reg;
         plugin.load(reg);
