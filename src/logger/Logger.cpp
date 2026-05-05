@@ -49,7 +49,7 @@ namespace logger {
         if (level.getColor())
             _stream << "\033[0m";
         #ifdef DBG
-            _stream << " ["   << location.file_name() << ':' << location.line() << "] ";
+            _stream << " ["   << location.file_name() << ':' << location.line() << ']';
         #endif //DBG
         _stream << " [" << _context << "] : ";
     }
