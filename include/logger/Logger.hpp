@@ -9,7 +9,8 @@
     #define LOGGER_HPP
 
     #include <cstdint>
-    #include <optional>
+#include <iostream>
+#include <optional>
     #include <ostream>
     #include <source_location>
     #include <streambuf>
@@ -112,6 +113,9 @@ namespace logger {
         NullBuffer _nullBuffer;
         std::ostream _nullStream;
     };
+
+    static std::ostream &classicOut = std::cout;
+
 }
 
 #endif // LOGGER_HPP

@@ -15,23 +15,89 @@ namespace logger {
             ? functionName.size()
             : parenthesis;
 
-        const std::size_t lastScope = functionName.rfind("::", end);
+        std::size_t lastScope = std::string::npos;
+        int templateDepth = 0;
 
-        if (lastScope == std::string::npos)
-            return functionName.substr(0, end);
+        for (std::size_t i = 0; i + 1 < end; ++i) {
+            if (functionName[i] == '<')
+                ++templateDepth;
+            else if (functionName[i] == '>')
+                --templateDepth;
+            else if (
+                templateDepth == 0 &&
+                functionName[i] == ':' &&
+                functionName[i + 1] == ':'
+            ) {
+                lastScope = i;
+                ++i;
+            }
+        }
 
-        const std::size_t previousScope = functionName.rfind("::", lastScope - 1);
+        if (lastScope == std::string::npos) {
+            std::string result = functionName.substr(0, end);
 
-        if (previousScope != std::string::npos)
-            return functionName.substr(
-                previousScope + 2,
-                lastScope - previousScope - 2
-            );
+            std::size_t pos = 0;
+            while ((pos = result.find("::", pos)) != std::string::npos) {
+                std::size_t start = pos;
 
-        const std::size_t space = functionName.rfind(' ', lastScope);
-        const std::size_t start = space == std::string::npos ? 0 : space + 1;
+                while (start > 0) {
+                    const char c = result[start - 1];
 
-        return functionName.substr(start, lastScope - start);
+                    if (!std::isalnum(static_cast<unsigned char>(c)) && c != '_')
+                        break;
+
+                    --start;
+                }
+
+                result.erase(start, pos + 2 - start);
+                pos = start;
+            }
+
+            return result;
+        }
+
+        std::size_t previousScope = std::string::npos;
+        templateDepth = 0;
+
+        for (std::size_t i = 0; i + 1 < lastScope; ++i) {
+            if (functionName[i] == '<')
+                ++templateDepth;
+            else if (functionName[i] == '>')
+                --templateDepth;
+            else if (
+                templateDepth == 0 &&
+                functionName[i] == ':' &&
+                functionName[i + 1] == ':'
+            ) {
+                previousScope = i;
+                ++i;
+            }
+        }
+
+        const std::size_t start = previousScope == std::string::npos
+            ? 0
+            : previousScope + 2;
+
+        std::string result = functionName.substr(start, lastScope - start);
+
+        std::size_t pos = 0;
+        while ((pos = result.find("::", pos)) != std::string::npos) {
+            std::size_t nsStart = pos;
+
+            while (nsStart > 0) {
+                const char c = result[nsStart - 1];
+
+                if (!std::isalnum(static_cast<unsigned char>(c)) && c != '_')
+                    break;
+
+                --nsStart;
+            }
+
+            result.erase(nsStart, pos + 2 - nsStart);
+            pos = nsStart;
+        }
+
+        return result;
     }
 
     void Logger::_writePrefix(const Level &level, const std::source_location &location) const
