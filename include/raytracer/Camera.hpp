@@ -10,6 +10,7 @@
 
     #include "math/Point3X.hpp"
     #include "math/Vector3X.hpp"
+    #include "raytracer/Ray.hpp"
 
 namespace raytracer {
 
@@ -26,8 +27,8 @@ namespace raytracer {
         }
 
         explicit Camera(
-            const Vector3d &direction,
-            const Point3d &origin = Point3d(),
+            const math::Vector3d &direction,
+            const math::Point3d &origin = math::Point3d(),
             const double rollDeg = 0,
             const double fovDeg = 90,
             const double aspectRatio = 16.0 / 9.0)
@@ -42,13 +43,13 @@ namespace raytracer {
 
         [[nodiscard]] Ray getRay(double u, double v) const noexcept;
 
-        void setDirection(const Vector3d &direction)
+        void setDirection(const math::Vector3d &direction)
         {
             _direction = direction;
             _updateScreenView();
         }
 
-        void setOrigin(const Point3d &origin)
+        void setOrigin(const math::Point3d &origin)
         {
             _origin = origin;
             _updateScreenView();
@@ -73,16 +74,16 @@ namespace raytracer {
         }
 
     private:
-        Vector3d _direction;
-        Point3d _origin;
+        math::Vector3d _direction;
+        math::Point3d _origin;
 
         double _rollDeg;
         double _fovDeg;
         double _aspectRatio;
 
-        Point3d _screenOrigin;
-        Vector3d _bottomVec;
-        Vector3d _leftVec;
+        math::Point3d _screenOrigin;
+        math::Vector3d _bottomVec;
+        math::Vector3d _leftVec;
 
         void _updateScreenView();
     };

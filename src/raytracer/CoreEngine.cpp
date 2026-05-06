@@ -5,10 +5,9 @@
 ** CoreEngine
 */
 
-#include "raytracer/CoreEngine.hpp"
-
 #include <filesystem>
 
+#include "raytracer/CoreEngine.hpp"
 #include "raytracer/PluginLibraryFactory.hpp"
 
 namespace raytracer {
@@ -74,5 +73,21 @@ namespace raytracer {
                 _logger.error() << "Impossible to enable the '" << plugin.getName() << "' plugin because : " << e.what() << std::endl;
             }
         }
+    }
+
+    void CoreEngine::run()
+    {
+        const cli::CLIOptionConfig &conf = _cliManager.getConfig("renderer");
+
+        _logger.info() << "Extracting '" << conf.value.value() << "' renderer..." << std::endl;
+        if (!_registries.getRendererRegistry().haveInRegistry(conf.value.value())) {
+            _logger.error() << "Impossible to get '" << conf.value.value() << "' renderer from the registry." << std::endl;
+            throw CoreEngineException("Impossible to get '" + conf.value.value() + "' renderer from the registry.");
+        }
+        IRenderer &renderer = _registries.getRendererRegistry().get(conf.value.value());
+        _logger.info() << "'" << conf.value.value() << "' renderer extracted !" << std::endl;
+        _renderingThread = std::thread(&IRenderer::render, std::ref(renderer), std::ref(_scene), std::ref(_canva));
+
+        _logger.info() << "'" << conf.value.value() << "' rendering thread started !" << std::endl;
     }
 }

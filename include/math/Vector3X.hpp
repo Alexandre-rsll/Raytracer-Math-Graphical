@@ -8,6 +8,7 @@
 #ifndef VECTOR3X_HPP_
     #define VECTOR3X_HPP_
 
+    #include <cmath>
     #include <iosfwd>
     #include <type_traits>
 
@@ -138,6 +139,28 @@ namespace math {
     using Vector3i = Vector3X<int>;
     using Vector3u = Vector3X<unsigned int>;
 
+
+    class Vector3dUtil {
+    public:
+        Vector3dUtil() = delete;
+        ~Vector3dUtil() = default;
+
+
+        [[nodiscard]] static constexpr double length(const Vector3d &vec) noexcept
+        {
+            return std::sqrt(lengthSquared(vec));
+        }
+
+        [[nodiscard]] static constexpr double lengthSquared(const Vector3d &vec) noexcept
+        {
+            return vec.getX() * vec.getX() + vec.getY() * vec.getY() + vec.getZ() * vec.getZ();
+        }
+
+        constexpr static Vector3d normalized(const Vector3d &vec) noexcept
+        {
+            return vec / length(vec);
+        }
+    };
 }
 
 #endif // VECTOR3X_HPP_
