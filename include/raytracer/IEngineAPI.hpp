@@ -18,7 +18,7 @@ namespace raytracer {
     public:
         virtual ~IEngineAPI() = default;
 
-        [[nodiscard]] virtual cli::CLIManager &getCLIManager() = 0;
+        [[nodiscard]] virtual const cli::CLIManager &getCLIManager() const = 0;
         [[nodiscard]] virtual Registries &getRegistries() = 0;
     };
 

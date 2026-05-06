@@ -16,7 +16,7 @@ namespace primitivePL {
 
     static const std::string PLUGIN_NAME = "PrimitivePL";
 
-    class PrimitivePlugin : public raytracer::IPlugin{
+    class PrimitivePlugin : public raytracer::IPlugin {
         void load(raytracer::Registries &registries) override
         {
             std::cout << "PRIMITIVE PLUGIN" <<std::endl;

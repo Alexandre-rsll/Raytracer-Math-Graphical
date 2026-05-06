@@ -13,6 +13,9 @@ if (NOT MSVC)
 endif()
 
 add_executable(${PROJECT_NAME})
+if (UNIX AND NOT APPLE)
+    target_link_options(${PROJECT_NAME} PRIVATE -rdynamic)
+endif()
 
 add_subdirectory(src)
 add_subdirectory(plugins)

@@ -23,8 +23,9 @@ namespace raytracer {
         void loadPlugins(const std::string &folderPath);
         void enablePlugins();
         void run();
+        [[nodiscard]] cli::CLIManager &getCLIManager() { return _cliManager; }
 
-        [[nodiscard]] cli::CLIManager &getCLIManager() override { return _cliManager; }
+        [[nodiscard]] const cli::CLIManager &getCLIManager() const override { return _cliManager; }
         [[nodiscard]] Registries &getRegistries() override { return _registries; }
     private:
         cli::CLIManager _cliManager;
