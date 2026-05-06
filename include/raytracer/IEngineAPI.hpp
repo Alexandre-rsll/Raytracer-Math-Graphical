@@ -11,6 +11,7 @@
     #include "cli/CLIManager.hpp"
     #include "raytracer/Canva.hpp"
     #include "raytracer/Registries.hpp"
+    #include "raytracer/Scene.hpp"
 
 namespace raytracer {
 
@@ -23,6 +24,9 @@ namespace raytracer {
 
         [[nodiscard]] virtual const Canva &getCanva() const = 0;
         [[nodiscard]] virtual Canva &getCanva() = 0;
+
+        [[nodiscard]] virtual const Scene &getScene() const = 0;
+
     };
 
 }

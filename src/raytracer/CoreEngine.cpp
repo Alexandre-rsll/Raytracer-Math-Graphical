@@ -5,10 +5,9 @@
 ** CoreEngine
 */
 
-#include "raytracer/CoreEngine.hpp"
-
 #include <filesystem>
 
+#include "raytracer/CoreEngine.hpp"
 #include "raytracer/PluginLibraryFactory.hpp"
 
 namespace raytracer {
@@ -85,9 +84,10 @@ namespace raytracer {
             _logger.error() << "Impossible to get '" << conf.value.value() << "' renderer from the registry." << std::endl;
             throw CoreEngineException("Impossible to get '" + conf.value.value() + "' renderer from the registry.");
         }
-
         IRenderer &renderer = _registries.getRendererRegistry().get(conf.value.value());
-        //TODO PROCESS TO RENDERING
         _logger.info() << "'" << conf.value.value() << "' renderer extracted !" << std::endl;
+        _renderingThread = std::thread(&IRenderer::render, std::ref(renderer), std::ref(_scene), std::ref(_canva));
+
+        _logger.info() << "'" << conf.value.value() << "' rendering thread started !" << std::endl;
     }
 }

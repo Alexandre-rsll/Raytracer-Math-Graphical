@@ -9,4 +9,5 @@ target_sources(${PROJECT_NAME}
         Ray.cpp
         APluginLibrary.cpp
         CoreEngine.cpp
+        Camera.cpp
 )
