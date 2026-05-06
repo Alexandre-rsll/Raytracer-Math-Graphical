@@ -1,5 +1,31 @@
 @startuml Raytracer
 
+class LevelPower <<using std::uint32_t>>
+
+Level ..> LevelPower
+class Level {
+    +Level(std::string name, LevelPower levelPower);
+    +Level(std::string name, LevelPower levelPower, LogColor color);
+
+    +const std::string &getName() const;
+    +LevelPower getLevelPower() const;
+    +const std::optional<LogColor> &getColor() const;
+}
+
+Logger ..> LevelPower
+Logger ..> Level
+class Logger {
+    +Logger(std::ostream &stream, std::string context, LevelPower minLevel = DEFAULT_LEVEL.getLevelPower());
+    +Logger(std::ostream &stream, LevelPower minLevel = DEFAULT_LEVEL.getLevelPower());
+
+    +std::ostream &log(const Level &level);
+    +std::ostream &debug();
+    +std::ostream &info();
+    +std::ostream &warn();
+    +std::ostream &error();
+
+    +void setLevel(LevelPower level);
+}
 
 class Vector3D {
     ..Getters..
@@ -114,7 +140,7 @@ class MetalMaterial {
 }
 
 class Registry_T {
-    +void register(const std::string &name, std::unique_ptr<T> obj);
+    +void addToRegistry(const std::string &name, std::unique_ptr<T> obj);
     +const T &get(const std::string &name) const;
 }
 

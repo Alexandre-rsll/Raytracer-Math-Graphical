@@ -1,0 +1,78 @@
+/*
+** EPITECH PROJECT, 2026
+** raytracer
+** File description:
+** CoreEngine
+*/
+
+#include "raytracer/CoreEngine.hpp"
+
+#include <filesystem>
+
+#include "raytracer/PluginLibraryFactory.hpp"
+
+namespace raytracer {
+    CoreEngine::~CoreEngine()
+    {
+        for (const auto &pluginLibrary : _plugins) {
+            pluginLibrary->unload();
+        }
+    }
+
+    void CoreEngine::initialize(const std::vector<std::string> &params)
+    {
+        _cliManager.parse(params);
+        for (const auto &pluginLibrary : _plugins) {
+            IPlugin &plugin = pluginLibrary->getInstance();
+            try {
+                _logger.info() << "Initializing '" << plugin.getName() << "'..." << std::endl;
+                plugin.initialize(_cliManager);
+                _logger.info() << "'" << plugin.getName() << "' initialized" << std::endl;
+
+            } catch (const std::exception &e) {
+                _logger.error() << "Impossible to initialize the '" << plugin.getName() << "' plugin because : " << e.what() << std::endl;
+            }
+        }
+    }
+
+    void CoreEngine::loadPlugins(const std::string &folderPath)
+    {
+        try {
+            for (const auto &entry : std::filesystem::directory_iterator(folderPath)) {
+                if (entry.path().extension() != LIB_EXTENSION) {
+                    continue;
+                }
+                try {
+                    _logger.info() << "Plugin's Library " << entry.path() << " loading..." << std::endl;
+                    std::unique_ptr<APluginLibrary> library = PluginLibraryFactory::buildForDistrib();
+                    library->load(entry.path());
+                    _plugins.push_back(std::move(library));
+                    _logger.info() << "Plugin's Library " << entry.path() << " loaded !" << std::endl;
+                    _logger.info() << "Creating instance of the plugin at " << entry.path() << "..." << std::endl;
+                    IPlugin &plugin = _plugins.back()->getInstance();
+                    _logger.info() << "Instance of the '" << plugin.getName() << "' plugin created !" << std::endl;
+
+                } catch (const std::exception &e) {
+                    _logger.error() << "Impossible to create the " << entry.path() << " plugin instance because: " << e.what() << std::endl;
+                }
+            }
+        } catch (std::exception &e) {
+            _logger.error() << "Impossible to find plugins in '" << folderPath << "' because : " << e.what() << std::endl;       }
+
+    }
+
+    void CoreEngine::enablePlugins()
+    {
+        for (const auto &pluginLibrary : _plugins) {
+            IPlugin &plugin = pluginLibrary->getInstance();
+            try {
+                _logger.info() << "Enabling '" << plugin.getName() << "'..." << std::endl;
+                plugin.enable(*this);
+                _logger.info() << "'" << plugin.getName() << "' enabled" << std::endl;
+
+            } catch (const std::exception &e) {
+                _logger.error() << "Impossible to enable the '" << plugin.getName() << "' plugin because : " << e.what() << std::endl;
+            }
+        }
+    }
+}

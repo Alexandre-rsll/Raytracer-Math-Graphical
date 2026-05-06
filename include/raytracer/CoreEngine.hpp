@@ -1,0 +1,43 @@
+/*
+** EPITECH PROJECT, 2026
+** raytracer
+** File description:
+** CoreEngine
+*/
+
+#ifndef COREENGINE_HPP
+    #define COREENGINE_HPP
+
+    #include "logger/Logger.hpp"
+    #include "raytracer/APluginLibrary.hpp"
+    #include "raytracer/IEngineAPI.hpp"
+
+namespace raytracer {
+
+    class CoreEngine : public IEngineAPI {
+    public:
+        explicit CoreEngine() = default;
+        ~CoreEngine() override;
+
+        void initialize(const std::vector<std::string> &params);
+        void loadPlugins(const std::string &folderPath);
+        void enablePlugins();
+        void run();
+        [[nodiscard]] cli::CLIManager &getCLIManager() { return _cliManager; }
+
+        [[nodiscard]] const cli::CLIManager &getCLIManager() const override { return _cliManager; }
+        [[nodiscard]] Registries &getRegistries() override { return _registries; }
+
+        [[nodiscard]] const Canva &getCanva() const override { return _canva; }
+        [[nodiscard]] Canva &getCanva() override { return  _canva; }
+    private:
+        cli::CLIManager _cliManager;
+        Registries _registries;
+        std::vector<std::unique_ptr<APluginLibrary>> _plugins;
+        Canva _canva;
+        logger::Logger _logger;
+    };
+
+}
+
+#endif //COREENGINE_HPP
