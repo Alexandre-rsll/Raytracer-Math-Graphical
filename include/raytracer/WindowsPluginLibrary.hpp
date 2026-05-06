@@ -12,10 +12,10 @@ namespace raytracer {
 
     class WindowsPluginLibraryException : public PluginLibraryException {
     public:
-        explicit WindowsPluginLibraryException(const char *msg)
+        explicit WindowsPluginLibraryException(const std::string &msg)
             : PluginLibraryException(msg) {}
 
-        explicit WindowsPluginLibraryException(const char *msg, const std::exception &reason)
+        explicit WindowsPluginLibraryException(const std::string &msg, const std::exception &reason)
             : PluginLibraryException(msg, reason) {}
     };
 

@@ -14,8 +14,8 @@
 
 class ProgramException : public std::exception {
 public:
-    explicit ProgramException(const char *msg) : _message(msg){}
-    explicit ProgramException(const char *msg, const std::exception &reason) : _message(msg)
+    explicit ProgramException(const std::string &msg) : _message(msg){}
+    explicit ProgramException(const std::string &msg, const std::exception &reason) : _message(msg)
     {
         std::stringstream buf;
 

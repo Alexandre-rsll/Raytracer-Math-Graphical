@@ -27,8 +27,8 @@ namespace raytracer {
 
     class PluginLibraryFactoryException : public ProgramException {
     public:
-        explicit PluginLibraryFactoryException(const char *msg) : ProgramException(msg) {}
-        explicit PluginLibraryFactoryException(const char *msg, const std::exception &reason) : ProgramException(msg, reason) {}
+        explicit PluginLibraryFactoryException(const std::string &msg) : ProgramException(msg) {}
+        explicit PluginLibraryFactoryException(const std::string &msg, const std::exception &reason) : ProgramException(msg, reason) {}
     };
 
     class PluginLibraryFactory {

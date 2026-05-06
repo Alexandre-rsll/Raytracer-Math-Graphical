@@ -16,8 +16,8 @@ namespace raytracer {
 
     class UnixPluginLibraryException : public PluginLibraryException {
     public:
-        explicit UnixPluginLibraryException(const char *msg) : PluginLibraryException(msg) {}
-        explicit UnixPluginLibraryException(const char *msg, const std::exception &reason) : PluginLibraryException(msg, reason) {}
+        explicit UnixPluginLibraryException(const std::string &msg) : PluginLibraryException(msg) {}
+        explicit UnixPluginLibraryException(const std::string &msg, const std::exception &reason) : PluginLibraryException(msg, reason) {}
     };
 
     class UnixPluginLibrary : APluginLibrary {

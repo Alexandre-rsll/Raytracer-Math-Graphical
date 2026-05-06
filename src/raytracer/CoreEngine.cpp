@@ -14,6 +14,7 @@
 namespace raytracer {
     void CoreEngine::initialize(const std::vector<std::string> &params)
     {
+        _cliManager.parse(params);
         for (auto &pluginLibrary : _plugins) {
             IPlugin &plugin = pluginLibrary->getInstance();
             try {

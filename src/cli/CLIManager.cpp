@@ -20,8 +20,55 @@ namespace cli {
 
     void CLIManager::parse(const std::vector<std::string> &params)
     {
-        //TODO Orion
-        (void) params;
+        std::unordered_map<std::string, const CLIOption *> optionByKey;
+
+        _results.clear();
+
+        for (const auto &option : _options) {
+            optionByKey["--" + option.key] = &option;
+
+            if (option.reducedKey.has_value())
+                optionByKey["-" + option.reducedKey.value()] = &option;
+        }
+
+        for (std::size_t i = 0; i < params.size(); ++i) {
+            const std::string &param = params[i];
+
+            if (!optionByKey.contains(param))
+                throw CLIManagerException("Unknown CLI option: " + param);
+
+            const CLIOption *option = optionByKey.at(param);
+            std::optional<std::string> value = std::nullopt;
+
+            if (option->hasValue) {
+                if (i + 1 >= params.size())
+                    throw CLIManagerException("Missing value for option: " + param);
+
+                const std::string &next = params[i + 1];
+
+                if (optionByKey.contains(next))
+                    throw CLIManagerException("Missing value for option: " + param);
+
+                value = next;
+                ++i;
+            }
+
+            _results[option->key] = CLIOptionConfig(option->key, true, value);
+        }
+
+        for (const auto &option : _options) {
+            if (_results.contains(option.key))
+                continue;
+
+            if (!option.isOptional)
+                throw CLIManagerException("Missing required option: --" + option.key);
+
+            _results[option.key] = CLIOptionConfig(
+                option.key,
+                false,
+                option.defaultValue
+            );
+        }
     }
 
     void CLIManager::registerConfigOption(const CLIOption &configOption)

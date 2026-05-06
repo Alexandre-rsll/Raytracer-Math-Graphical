@@ -8,7 +8,7 @@
 #ifndef PRIMITIVEPLUGIN_HPP
     #define PRIMITIVEPLUGIN_HPP
 
-#include <iostream>
+    #include <iostream>
 
     #include "raytracer/IPlugin.hpp"
 

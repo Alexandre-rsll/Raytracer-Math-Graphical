@@ -11,11 +11,18 @@
     #include <unordered_map>
     #include <vector>
 
+    #include "ProgramException.hpp"
     #include "cli/CLIOption.hpp"
     #include "cli/CLIOptionConfig.hpp"
     #include "logger/Logger.hpp"
 
 namespace cli {
+
+    class CLIManagerException : public ProgramException {
+    public:
+        explicit CLIManagerException(const std::string &msg) : ProgramException(msg) {}
+        explicit CLIManagerException(const std::string &msg, const std::exception &reason) : ProgramException(msg, reason) {}
+    };
 
     class CLIManager {
     public:
