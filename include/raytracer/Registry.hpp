@@ -33,9 +33,19 @@ namespace raytracer {
             _registry[name] = obj;
         }
 
-        const T &get(const std::string &name)
+        const T &get(const std::string &name) const
         {
-            return _registry.at(name).get();
+            return *_registry.at(name);
+        }
+
+        T &get(const std::string &name)
+        {
+            return *_registry.at(name);
+        }
+
+        bool haveInRegistry(const std::string &name) const
+        {
+            return _registry.contains(name);
         }
 
     private:

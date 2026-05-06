@@ -14,6 +14,12 @@
 
 namespace raytracer {
 
+    class CoreEngineException : public ProgramException {
+    public:
+        explicit CoreEngineException(const std::string &msg) : ProgramException(msg) {}
+        explicit CoreEngineException(const std::string &msg, const std::exception &reason) : ProgramException(msg, reason) {}
+    };
+
     class CoreEngine : public IEngineAPI {
     public:
         explicit CoreEngine() = default;
@@ -30,6 +36,7 @@ namespace raytracer {
 
         [[nodiscard]] const Canva &getCanva() const override { return _canva; }
         [[nodiscard]] Canva &getCanva() override { return  _canva; }
+
     private:
         cli::CLIManager _cliManager;
         Registries _registries;

@@ -20,10 +20,20 @@ int main(const int argc, char const *const *argv)
         cli::CLIOptionBuilder()
         .setKey("scene")
         .setReducedKey("s")
-        .setIsOptional(true)
+        .setIsOptional(false)
         .setHasValue(true)
         .build()
     );
+
+    core.getCLIManager().registerConfigOption(
+    cli::CLIOptionBuilder()
+    .setKey("renderer")
+    .setReducedKey("e")
+    .setIsOptional(true)
+    .setHasValue(true)
+    .setDefaultValue("default")
+    .build()
+);
     params.emplace_back("--scene");
     for (std::uint32_t i = 1; i < argc; i++) {
         params.emplace_back(argv[i]);
@@ -40,5 +50,11 @@ int main(const int argc, char const *const *argv)
         return 84;
     }
     core.enablePlugins();
+    try {
+        core.run();
+    } catch (const std::exception &e) {
+        std::cerr << "Error while running program: " << e.what() << std::endl;
+        return 84;
+    }
     return 0;
 }

@@ -75,4 +75,19 @@ namespace raytracer {
             }
         }
     }
+
+    void CoreEngine::run()
+    {
+        const cli::CLIOptionConfig &conf = _cliManager.getConfig("renderer");
+
+        _logger.info() << "Extracting '" << conf.value.value() << "' renderer..." << std::endl;
+        if (!_registries.getRendererRegistry().haveInRegistry(conf.value.value())) {
+            _logger.error() << "Impossible to get '" << conf.value.value() << "' renderer from the registry." << std::endl;
+            throw CoreEngineException("Impossible to get '" + conf.value.value() + "' renderer from the registry.");
+        }
+
+        IRenderer &renderer = _registries.getRendererRegistry().get(conf.value.value());
+        //TODO PROCESS TO RENDERING
+        _logger.info() << "'" << conf.value.value() << "' renderer extracted !" << std::endl;
+    }
 }
