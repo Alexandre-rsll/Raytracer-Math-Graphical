@@ -86,9 +86,9 @@ namespace raytracer {
             _b = std::pow(_b, invGamma);
         }
 
-        [[nodiscard]] int ir() const noexcept { return static_cast<int>(255.999 * _r); }
-        [[nodiscard]] int ig() const noexcept { return static_cast<int>(255.999 * _g); }
-        [[nodiscard]] int ib() const noexcept { return static_cast<int>(255.999 * _b); }
+        [[nodiscard]] std::uint8_t ir() const noexcept { return static_cast<std::uint8_t>(255.999 * _r); }
+        [[nodiscard]] std::uint8_t ig() const noexcept { return static_cast<std::uint8_t>(255.999 * _g); }
+        [[nodiscard]] std::uint8_t ib() const noexcept { return static_cast<std::uint8_t>(255.999 * _b); }
 
     private:
         double _r;
