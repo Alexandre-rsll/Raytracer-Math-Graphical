@@ -8,6 +8,8 @@
 #ifndef CANVA_HPP
     #define CANVA_HPP
 
+    #include <cstring>
+
     #include "raytracer/Color.hpp"
 
 namespace raytracer {
@@ -15,7 +17,7 @@ namespace raytracer {
     class Canva {
     public:
 
-        explicit Canva(const std::uint16_t width, const std::uint16_t height) : _width(width), _height(height)
+        explicit Canva(const std::uint16_t width = 0, const std::uint16_t height = 0) : _width(width), _height(height)
         {
             grid = new std::uint8_t[height * width * 3];
         }
@@ -45,7 +47,7 @@ namespace raytracer {
             std::memset(grid, 0, _width * _height * 3);
         }
 
-        Color getPixel(const std::uint16_t x, const std::uint16_t y) const
+        [[nodiscard]] Color getPixel(const std::uint16_t x, const std::uint16_t y) const
         {
             if (x > _width || y > _height) {
                 return {};
@@ -57,6 +59,9 @@ namespace raytracer {
             );
         }
 
+        [[nodiscard]] std::uint16_t getWidth() const { return _width; }
+        [[nodiscard]] std::uint16_t getHeight() const { return _height; }
+
     private:
         std::uint16_t _width;
         std::uint16_t _height;
@@ -64,6 +69,23 @@ namespace raytracer {
         std::uint8_t *grid;
     };
 
+    inline std::ostream &operator<<(std::ostream &os, const Canva &canva)
+    {
+        const std::uint16_t width = canva.getWidth();
+        const std::uint16_t height = canva.getHeight();
+
+        os << "P3" << std::endl
+            << width << ' ' << height << std::endl
+            << "255" << std::endl;
+
+        for (std::uint16_t x = 0; x < width; x++) {
+            for (std::uint16_t y = 0; y < height; y++) {
+                const Color c = canva.getPixel(x, y);
+                os << c.ir() << ' ' << c.ig() << ' ' << c.ib() << std::endl;
+            }
+        }
+        return os;
+    }
 }
 
 #endif //CANVA_HPP

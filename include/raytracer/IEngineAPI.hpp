@@ -9,8 +9,8 @@
     #define IENGINEAPI_HPP
 
     #include "cli/CLIManager.hpp"
+    #include "raytracer/Canva.hpp"
     #include "raytracer/Registries.hpp"
-
 
 namespace raytracer {
 
@@ -20,6 +20,9 @@ namespace raytracer {
 
         [[nodiscard]] virtual const cli::CLIManager &getCLIManager() const = 0;
         [[nodiscard]] virtual Registries &getRegistries() = 0;
+
+        [[nodiscard]] virtual const Canva &getCanva() const = 0;
+        [[nodiscard]] virtual Canva &getCanva() = 0;
     };
 
 }

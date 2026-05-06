@@ -8,6 +8,8 @@
 #include "raytracer/APluginLibrary.hpp"
 #include "raytracer/CoreEngine.hpp"
 #include "raytracer/PluginLibraryFactory.hpp"
+#include "raytracer/Canva.hpp"
+
 
 int main(const int argc, char const *const *argv)
 {

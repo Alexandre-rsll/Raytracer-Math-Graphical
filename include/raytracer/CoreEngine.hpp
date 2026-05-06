@@ -27,10 +27,14 @@ namespace raytracer {
 
         [[nodiscard]] const cli::CLIManager &getCLIManager() const override { return _cliManager; }
         [[nodiscard]] Registries &getRegistries() override { return _registries; }
+
+        [[nodiscard]] const Canva &getCanva() const override { return _canva; }
+        [[nodiscard]] Canva &getCanva() override { return  _canva; }
     private:
         cli::CLIManager _cliManager;
         Registries _registries;
         std::vector<std::unique_ptr<APluginLibrary>> _plugins;
+        Canva _canva;
         logger::Logger _logger;
     };
 
