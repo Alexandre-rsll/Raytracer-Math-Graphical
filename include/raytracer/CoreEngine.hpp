@@ -8,23 +8,24 @@
 #ifndef COREENGINE_HPP
     #define COREENGINE_HPP
 
-    #include "cli/CLIManager.hpp"
     #include "logger/Logger.hpp"
     #include "raytracer/APluginLibrary.hpp"
-    #include "raytracer/Registries.hpp"
+    #include "raytracer/IEngineAPI.hpp"
 
 namespace raytracer {
 
-    class CoreEngine {
+    class CoreEngine : public IEngineAPI {
     public:
         explicit CoreEngine() = default;
-        ~CoreEngine();
+        ~CoreEngine() override;
 
         void initialize(const std::vector<std::string> &params);
         void loadPlugins(const std::string &folderPath);
+        void enablePlugins();
         void run();
 
-        [[nodiscard]] cli::CLIManager &getCLIManager() { return _cliManager; }
+        [[nodiscard]] cli::CLIManager &getCLIManager() override { return _cliManager; }
+        [[nodiscard]] Registries &getRegistries() override { return _registries; }
     private:
         cli::CLIManager _cliManager;
         Registries _registries;

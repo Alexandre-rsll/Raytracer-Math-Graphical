@@ -37,5 +37,6 @@ int main(const int argc, char const *const *argv)
         std::cerr << "Error while initialization: " << e.what() << std::endl;
         return 84;
     }
+    core.enablePlugins();
     return 0;
 }

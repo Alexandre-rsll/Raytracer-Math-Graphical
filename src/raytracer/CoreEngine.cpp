@@ -22,7 +22,7 @@ namespace raytracer {
     void CoreEngine::initialize(const std::vector<std::string> &params)
     {
         _cliManager.parse(params);
-        for (auto &pluginLibrary : _plugins) {
+        for (const auto &pluginLibrary : _plugins) {
             IPlugin &plugin = pluginLibrary->getInstance();
             try {
                 _logger.info() << "Initializing '" << plugin.getName() << "'..." << std::endl;
@@ -33,8 +33,6 @@ namespace raytracer {
                 _logger.error() << "Impossible to initialize the '" << plugin.getName() << "' plugin because : " << e.what() << std::endl;
             }
         }
-
-
     }
 
     void CoreEngine::loadPlugins(const std::string &folderPath)
@@ -61,5 +59,20 @@ namespace raytracer {
         } catch (std::exception &e) {
             _logger.error() << "Impossible to find plugins in '" << folderPath << "' because : " << e.what() << std::endl;       }
 
+    }
+
+    void CoreEngine::enablePlugins()
+    {
+        for (const auto &pluginLibrary : _plugins) {
+            IPlugin &plugin = pluginLibrary->getInstance();
+            try {
+                _logger.info() << "Enabling '" << plugin.getName() << "'..." << std::endl;
+                plugin.enable(*this);
+                _logger.info() << "'" << plugin.getName() << "' enabled" << std::endl;
+
+            } catch (const std::exception &e) {
+                _logger.error() << "Impossible to enable the '" << plugin.getName() << "' plugin because : " << e.what() << std::endl;
+            }
+        }
     }
 }

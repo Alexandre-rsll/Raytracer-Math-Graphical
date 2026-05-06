@@ -21,12 +21,13 @@ namespace primitivePL {
         {
             std::cout << "PRIMITIVE PLUGIN" <<std::endl;
         };
-        void initialize(const cli::CLIManager &cliManager) override {};
+        void initialize(const cli::CLIManager &cliManager) override {}
 
         [[nodiscard]] const std::string &getName() const override
         {
             return PLUGIN_NAME;
         }
+        void enable(raytracer::IEngineAPI &api) override {}
     };
 
 }
