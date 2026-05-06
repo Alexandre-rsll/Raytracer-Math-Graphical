@@ -12,6 +12,13 @@
 #include "raytracer/PluginLibraryFactory.hpp"
 
 namespace raytracer {
+    CoreEngine::~CoreEngine()
+    {
+        for (const auto &pluginLibrary : _plugins) {
+            pluginLibrary->unload();
+        }
+    }
+
     void CoreEngine::initialize(const std::vector<std::string> &params)
     {
         _cliManager.parse(params);

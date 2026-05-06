@@ -18,7 +18,7 @@ namespace raytracer {
     class CoreEngine {
     public:
         explicit CoreEngine() = default;
-        ~CoreEngine() = default;
+        ~CoreEngine();
 
         void initialize(const std::vector<std::string> &params);
         void loadPlugins(const std::string &folderPath);
