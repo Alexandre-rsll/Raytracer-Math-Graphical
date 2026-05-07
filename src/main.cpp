@@ -47,12 +47,13 @@ int main(const int argc, char const *const *argv)
         std::cerr << "Error while initialization: " << e.what() << std::endl;
         return 84;
     }
-    core.enablePlugins();
+    core.startPlugins();
     try {
-        core.run();
+        //core.run();
     } catch (const std::exception &e) {
         std::cerr << "Error while running program: " << e.what() << std::endl;
         return 84;
     }
+    core.waitPlugins();
     return 0;
 }

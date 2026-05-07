@@ -19,7 +19,7 @@ namespace raytracer {
 
         explicit Canva(const std::uint16_t width = 0, const std::uint16_t height = 0) : _width(width), _height(height)
         {
-            grid = new std::uint8_t[height * width * 3];
+            grid = new std::uint8_t[height * width * 4];
         }
 
         ~Canva()
@@ -37,14 +37,15 @@ namespace raytracer {
             if (x > _width || y > _height) {
                 return;
             }
-            grid[(x + y * _width) * 3] = color.ir();
-            grid[(x + y * _width) * 3 + 1] = color.ig();
-            grid[(x + y * _width) * 3 + 1] = color.ib();
+            grid[(x + y * _width) * 4] = color.ir();
+            grid[(x + y * _width) * 4 + 1] = color.ig();
+            grid[(x + y * _width) * 4 + 2] = color.ib();
+            grid[(x + y * _width) * 4 + 3] = 255;
         }
 
         void clear()
         {
-            std::memset(grid, 0, _width * _height * 3);
+            std::memset(grid, 0, _width * _height * 4);
         }
 
         [[nodiscard]] Color getPixel(const std::uint16_t x, const std::uint16_t y) const
@@ -53,14 +54,16 @@ namespace raytracer {
                 return {};
             }
             return Color(
-                static_cast<double>(grid[(x + y * _width) * 3]) / 255,
-                static_cast<double>(grid[(x + y * _width) * 3 + 1]) / 255,
-                static_cast<double>(grid[(x + y * _width) * 3 + 2]) / 255
+                static_cast<double>(grid[(x + y * _width) * 4]) / 255,
+                static_cast<double>(grid[(x + y * _width) * 4 + 1]) / 255,
+                static_cast<double>(grid[(x + y * _width) * 4 + 2]) / 255
             );
         }
 
         [[nodiscard]] std::uint16_t getWidth() const { return _width; }
         [[nodiscard]] std::uint16_t getHeight() const { return _height; }
+
+        const std::uint8_t *getGrid() const { return grid; }
 
     private:
         std::uint16_t _width;

@@ -25,12 +25,13 @@ namespace raytracer {
 
     class CoreEngine : public IEngineAPI {
     public:
-        explicit CoreEngine() = default;
+        explicit CoreEngine() : _canva(1920, 1080) {};
         ~CoreEngine() override;
 
         void initialize(const std::vector<std::string> &params);
         void loadPlugins(const std::string &folderPath);
-        void enablePlugins();
+        void startPlugins();
+        void waitPlugins();
         void run();
 
         [[nodiscard]] cli::CLIManager &getCLIManager() { return _cliManager; }

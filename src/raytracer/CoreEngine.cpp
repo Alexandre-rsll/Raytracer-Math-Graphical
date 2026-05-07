@@ -60,13 +60,14 @@ namespace raytracer {
 
     }
 
-    void CoreEngine::enablePlugins()
+    void CoreEngine::startPlugins()
     {
         for (const auto &pluginLibrary : _plugins) {
             IPlugin &plugin = pluginLibrary->getInstance();
             try {
                 _logger.info() << "Enabling '" << plugin.getName() << "'..." << std::endl;
-                plugin.enable(*this);
+                plugin.load(_registries);
+                plugin.start(*this);
                 _logger.info() << "'" << plugin.getName() << "' enabled" << std::endl;
 
             } catch (const std::exception &e) {
@@ -89,5 +90,20 @@ namespace raytracer {
         _renderingThread = std::thread(&IRenderer::render, std::ref(renderer), std::ref(_scene), std::ref(_canva));
 
         _logger.info() << "'" << conf.value.value() << "' rendering thread started !" << std::endl;
+    }
+
+    void CoreEngine::waitPlugins()
+    {
+        for (const auto &pluginLibrary : _plugins) {
+            IPlugin &plugin = pluginLibrary->getInstance();
+            try {
+                _logger.info() << "Waiting '" << plugin.getName() << "' to finish..." << std::endl;
+                plugin.waitEnd();
+                _logger.info() << "'" << plugin.getName() << "' finished." << std::endl;
+
+            } catch (const std::exception &e) {
+                _logger.error() << "Impossible to wait the '" << plugin.getName() << "' plugin because : " << e.what() << std::endl;
+            }
+        }
     }
 }

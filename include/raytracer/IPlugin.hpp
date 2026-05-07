@@ -17,9 +17,11 @@ namespace raytracer {
     public:
         virtual ~IPlugin() = default;
 
-        virtual void initialize(const cli::CLIManager &cliManager) = 0;
+        virtual void initialize(cli::CLIManager &cliManager) = 0;
         virtual void load(Registries &registries) = 0;
-        virtual void enable(IEngineAPI &api) = 0;
+        virtual void start(IEngineAPI &api) = 0;
+        virtual void stop() = 0;
+        virtual void waitEnd() = 0;
 
         [[nodiscard]] virtual const std::string &getName() const = 0;
     };
