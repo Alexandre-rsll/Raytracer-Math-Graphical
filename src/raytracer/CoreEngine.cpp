@@ -20,7 +20,6 @@ namespace raytracer {
 
     void CoreEngine::initialize(const std::vector<std::string> &params)
     {
-        _cliManager.parse(params);
         for (const auto &pluginLibrary : _plugins) {
             IPlugin &plugin = pluginLibrary->getInstance();
             try {
@@ -32,6 +31,7 @@ namespace raytracer {
                 _logger.error() << "Impossible to initialize the '" << plugin.getName() << "' plugin because : " << e.what() << std::endl;
             }
         }
+        _cliManager.parse(params);
     }
 
     void CoreEngine::loadPlugins(const std::string &folderPath)
