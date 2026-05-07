@@ -1,0 +1,27 @@
+Weekly Report - 06/05/2026
+
+Meeting type: Weekly project meeting
+Participants: Alexandre, Nathan, Orion and Maksymilian
+
+During this weekly meeting, we discussed the organization of the project and how we would split the work between the members of the group. The discussion was based on the project base that Nathan had already implemented.
+
+First, Nathan explained what he had already done for the project. This allowed the rest of the group to better understand the current structure, the existing code, and the parts that still needed to be developed. After that, we talked about how each member could contribute depending on their abilities and the needs of the project.
+
+We decided to divide the work as follows:
+
+- Alexandre will work on the primitives.
+- Orion will work on the factories and the parsing.
+- Nathan will work on the lights and materials.
+- I will work on the documentation and on the calculations of matrices for transformations.
+
+This task distribution should allow each member to focus on a specific part of the project while still keeping the global architecture coherent. We also agreed that we should continue communicating regularly to make sure that all parts are compatible with the project base.
+
+Next steps:
+- Continue working on the assigned parts.
+- Make sure each implementation works correctly with the existing project base.
+- Keep the documentation updated.
+- Work on the matrix calculations needed for transformations.
+- Share progress with the group during the next meeting.
+
+Conclusion:
+This weekly meeting helped us clarify the current state of the project and organize the next development 
