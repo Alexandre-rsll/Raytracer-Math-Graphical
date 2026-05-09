@@ -14,7 +14,7 @@
 
 
 namespace SfmlPL {
-    void GUI::start(raytracer::IEngineAPI &api)
+    void GUI::start(core::IEngineAPI &api)
     {
         _logger.info() << "Starting GUI..." << std::endl;
         _thread = std::thread(&GUI::_guiLoop, std::ref(*this), std::ref(api));
@@ -33,7 +33,7 @@ namespace SfmlPL {
         }
     }
 
-    void GUI::_guiLoop(raytracer::IEngineAPI &api)
+    void GUI::_guiLoop(core::IEngineAPI &api)
     {
         sf::Image image;
         sf::Texture texture;

@@ -5,13 +5,13 @@
 ** main
 */
 
-#include "raytracer/APluginLibrary.hpp"
-#include "raytracer/CoreEngine.hpp"
-#include "raytracer/PluginLibraryFactory.hpp"
+#include "core/APluginLibrary.hpp"
+#include "core/CoreEngine.hpp"
+#include "core/PluginLibraryFactory.hpp"
 
 int main(const int argc, char const *const *argv)
 {
-    raytracer::CoreEngine core;
+    core::CoreEngine core;
     std::vector<std::string> params;
 
     core.getCLIManager().registerConfigOption(

@@ -1,58 +1,23 @@
-cmake_minimum_required(VERSION 3.28.3)
+cmake_minimum_required(VERSION 3.20)
 
-set(PROJECT_NAME SfmlPL)
-
-project(${PROJECT_NAME})
+project(SfmlPL)
 
 set(CMAKE_CXX_STANDARD 20)
-
-include_directories(
-        include
-        ../../include
-)
-
-if (NOT MSVC)
-    add_compile_options(-ffile-prefix-map=${CMAKE_SOURCE_DIR}=.)
-endif()
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(${PROJECT_NAME} SHARED)
 
-set_target_properties(${PROJECT_NAME} PROPERTIES
-        PREFIX ""
-)
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 add_subdirectory(src)
 
-option(DBG "Debug mode" OFF)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LIBSFML REQUIRED sfml-graphics)
 
-if (DBG)
-    message("DEBUG MODE")
-    add_compile_definitions(DBG)
-endif ()
-
-find_package(libconfig CONFIG QUIET)
-
-if (TARGET libconfig::libconfig)
-    target_link_libraries(${PROJECT_NAME} PRIVATE libconfig::libconfig)
-
-else()
-    find_package(PkgConfig QUIET)
-
-    if (PkgConfig_FOUND)
-        pkg_check_modules(LIBCONFIG REQUIRED libconfig++)
-
-        target_include_directories(${PROJECT_NAME} PRIVATE ${LIBCONFIG_INCLUDE_DIRS})
-        target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBCONFIG_LIBRARIES})
-
-    else()
-        find_library(LIBCONFIG_LIBRARY config++ REQUIRED)
-
-        target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBCONFIG_LIBRARY})
-    endif()
-
-endif()
-
-target_link_libraries(${PROJECT_NAME} PRIVATE sfml-graphics)
+target_include_directories(${PROJECT_NAME} PUBLIC ${LIBSFML_INCLUDE_DIRS})
+target_link_directories(${PROJECT_NAME} PUBLIC ${LIBSFML_LIBRARY_DIRS})
+target_link_libraries(${PROJECT_NAME} PUBLIC ${LIBSFML_LIBRARIES})
+target_link_libraries(${PROJECT_NAME} PRIVATE core)
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy

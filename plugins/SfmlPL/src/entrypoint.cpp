@@ -8,14 +8,13 @@
 #include <memory>
 
 #include "SfmlPlugin.hpp"
-#include "raytracer/IPlugin.hpp"
 
 extern "C" {
 
     #ifdef _WIN32
     __declspec(dllexport) 
     #endif //_WIN32
-    raytracer::IPlugin *buildInstance()
+    core::IPlugin *buildInstance()
     {
         return new SfmlPL::SfmlPlugin();
     }

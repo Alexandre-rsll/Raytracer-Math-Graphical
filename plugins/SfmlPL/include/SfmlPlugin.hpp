@@ -16,14 +16,14 @@
     #include <SFML/Window/Event.hpp>
     #include <SFML/Graphics/Sprite.hpp>
 
-    #include "raytracer/IPlugin.hpp"
+    #include "core/IPlugin.hpp"
     #include "GUI.hpp"
 
 namespace SfmlPL {
 
     static const std::string PLUGIN_NAME = "SfmlPL";
 
-    class SfmlPlugin : public raytracer::IPlugin {
+    class SfmlPlugin : public core::IPlugin {
     public:
         explicit SfmlPlugin() = default;
 
@@ -40,7 +40,7 @@ namespace SfmlPL {
             );
         }
 
-        void load(raytracer::Registries &registries) override
+        void load(core::Registries &registries) override
         {
             std::cout << "SFML PLUGIN" <<std::endl;
         };
@@ -50,7 +50,7 @@ namespace SfmlPL {
             return PLUGIN_NAME;
         }
 
-        void start(raytracer::IEngineAPI &api) override
+        void start(core::IEngineAPI &api) override
         {
             if (api.getCLIManager().hasConfig("gui") &&
                 api.getCLIManager().getConfig("gui").isDefined) {

@@ -8,11 +8,10 @@
 #ifndef GUI_HPP
     #define GUI_HPP
 
-#include <semaphore>
-#include <thread>
-#include <SFML/Graphics/RenderWindow.hpp>
+    #include <thread>
+    #include <SFML/Graphics/RenderWindow.hpp>
 
-    #include "raytracer/IEngineAPI.hpp"
+    #include <core/IEngineAPI.hpp>
 
 namespace SfmlPL {
 
@@ -24,7 +23,7 @@ namespace SfmlPL {
             stop();
         }
 
-        void start(raytracer::IEngineAPI &api);
+        void start(core::IEngineAPI &api);
         void stop();
         void wait();
 
@@ -35,7 +34,7 @@ namespace SfmlPL {
         logger::Logger _logger;
         std::mutex _threadMutex;
 
-        void _guiLoop(raytracer::IEngineAPI &api);
+        void _guiLoop(core::IEngineAPI &api);
     };
 
 }

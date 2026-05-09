@@ -1,6 +1,6 @@
 /*
 ** EPITECH PROJECT, 2026
-** raytracer
+** core
 ** File description:
 ** PrimitivePlugin
 */
@@ -10,14 +10,14 @@
 
     #include <iostream>
 
-    #include "raytracer/IPlugin.hpp"
+    #include "core/IPlugin.hpp"
 
 namespace primitivePL {
 
     static const std::string PLUGIN_NAME = "PrimitivePL";
 
-    class PrimitivePlugin : public raytracer::IPlugin {
-        void load(raytracer::Registries &registries) override
+    class PrimitivePlugin : public core::IPlugin {
+        void load(core::Registries &registries) override
         {
             std::cout << "PRIMITIVE PLUGIN" <<std::endl;
         };
@@ -27,7 +27,7 @@ namespace primitivePL {
         {
             return PLUGIN_NAME;
         }
-        void start(raytracer::IEngineAPI &api) override {}
+        void start(core::IEngineAPI &api) override {}
 
         void stop() override {};
 
