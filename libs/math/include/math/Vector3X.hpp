@@ -8,6 +8,7 @@
 #ifndef VECTOR3X_HPP_
     #define VECTOR3X_HPP_
 
+    #include <cmath>
     #include <iosfwd>
     #include <type_traits>
 

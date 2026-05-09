@@ -8,6 +8,7 @@
 #ifndef LIBLOGGER_COLOR_HPP
     #define LIBLOGGER_COLOR_HPP
 
+    #include <cstdint>
     #include <ostream>
 
 namespace logger {

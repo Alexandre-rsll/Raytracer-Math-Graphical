@@ -14,9 +14,9 @@ add_subdirectory(src)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(LIBSFML REQUIRED sfml-graphics)
 
-target_include_directories(${PROJECT_NAME} PUBLIC ${LIBSFML_INCLUDE_DIRS})
-target_link_directories(${PROJECT_NAME} PUBLIC ${LIBSFML_LIBRARY_DIRS})
-target_link_libraries(${PROJECT_NAME} PUBLIC ${LIBSFML_LIBRARIES})
+target_include_directories(${PROJECT_NAME} PRIVATE ${LIBSFML_INCLUDE_DIRS})
+target_link_directories(${PROJECT_NAME} PRIVATE ${LIBSFML_LIBRARY_DIRS})
+target_link_libraries(${PROJECT_NAME} PRIVATE ${LIBSFML_LIBRARIES})
 target_link_libraries(${PROJECT_NAME} PRIVATE core)
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
