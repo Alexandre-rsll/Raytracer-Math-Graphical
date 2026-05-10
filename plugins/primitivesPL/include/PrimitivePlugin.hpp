@@ -32,6 +32,8 @@ namespace primitivePL {
         void stop() override {};
 
         void waitEnd() override {};
+
+        [[nodiscard]] bool isFinished() const override { return true; }
     };
 
 }

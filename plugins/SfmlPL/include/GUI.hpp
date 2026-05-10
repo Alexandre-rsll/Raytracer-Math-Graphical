@@ -17,7 +17,7 @@ namespace SfmlPL {
 
     class GUI {
     public:
-        explicit GUI() = default;
+        explicit GUI() : _isRunning(false) {};
         ~GUI()
         {
             stop();
@@ -26,13 +26,15 @@ namespace SfmlPL {
         void start(core::IEngineAPI &api);
         void stop();
         void wait();
+        [[nodiscard]] bool isFinished() const;
 
     private:
         sf::RenderWindow _window;
-        bool _stopTrigger;
+        bool _stopTrigger{};
         std::optional<std::thread> _thread;
         logger::Logger _logger;
         std::mutex _threadMutex;
+        bool _isRunning;
 
         void _guiLoop(core::IEngineAPI &api);
     };

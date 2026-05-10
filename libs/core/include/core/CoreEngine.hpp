@@ -31,6 +31,7 @@ namespace core {
         void initialize(const std::vector<std::string> &params);
         void loadPlugins(const std::string &folderPath);
         void startPlugins();
+        bool arePluginsFinished() const;
         void waitPlugins();
         void run();
 
@@ -44,6 +45,10 @@ namespace core {
 
         [[nodiscard]] const Scene &getScene() const override { return _scene; }
 
+        std::future<void> runOnMainThread(std::function<void()> fn) override;
+
+        void processMainThreadTasks();
+
     private:
         cli::CLIManager _cliManager;
         Registries _registries;
@@ -52,6 +57,8 @@ namespace core {
         logger::Logger _logger;
         Scene _scene;
         std::thread _renderingThread;
+        std::queue<std::function<void()>> _mainThreadQueue;
+        std::mutex _mainThreadQueueMutex;
     };
 
 }

@@ -10,11 +10,6 @@
 
     #include <iostream>
     #include <random>
-    #include <thread>
-    #include <SFML/Graphics/RenderWindow.hpp>
-    #include <SFML/Graphics/Texture.hpp>
-    #include <SFML/Window/Event.hpp>
-    #include <SFML/Graphics/Sprite.hpp>
 
     #include "core/IPlugin.hpp"
     #include "GUI.hpp"
@@ -67,6 +62,12 @@ namespace SfmlPL {
         {
             _gui.wait();
         }
+
+        [[nodiscard]] bool isFinished() const override
+        {
+            return _gui.isFinished();
+        }
+
     private:
         GUI _gui;
     };

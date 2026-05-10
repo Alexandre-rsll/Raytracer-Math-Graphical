@@ -22,6 +22,7 @@ namespace core {
         virtual void start(IEngineAPI &api) = 0;
         virtual void stop() = 0;
         virtual void waitEnd() = 0;
+        [[nodiscard]] virtual bool isFinished() const = 0;
 
         [[nodiscard]] virtual const std::string &getName() const = 0;
     };

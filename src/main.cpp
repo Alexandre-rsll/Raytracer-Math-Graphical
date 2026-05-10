@@ -48,12 +48,9 @@ int main(const int argc, char const *const *argv)
         return 84;
     }
     core.startPlugins();
-    try {
-        //core.run();
-    } catch (const std::exception &e) {
-        std::cerr << "Error while running program: " << e.what() << std::endl;
-        return 84;
-    }
+    do {
+        core.processMainThreadTasks();
+    } while (!core.arePluginsFinished());
     core.waitPlugins();
     return 0;
 }

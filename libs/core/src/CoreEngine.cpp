@@ -92,6 +92,17 @@ namespace core {
         _logger.info() << "'" << conf.value.value() << "' rendering thread started !" << std::endl;
     }
 
+    bool CoreEngine::arePluginsFinished() const {
+        for (const auto &pluginLibrary : _plugins) {
+            IPlugin &plugin = pluginLibrary->getInstance();
+
+            if (!plugin.isFinished()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     void CoreEngine::waitPlugins()
     {
         for (const auto &pluginLibrary : _plugins) {
@@ -104,6 +115,42 @@ namespace core {
             } catch (const std::exception &e) {
                 _logger.error() << "Impossible to wait the '" << plugin.getName() << "' plugin because : " << e.what() << std::endl;
             }
+        }
+    }
+
+    std::future<void> CoreEngine::runOnMainThread(std::function<void()> fn) {
+        auto promise = std::make_shared<std::promise<void>>();
+
+        auto future = promise->get_future();
+
+        std::lock_guard lock(_mainThreadQueueMutex);
+
+        _mainThreadQueue.push(
+            [fn, promise]()
+            {
+                fn();
+                promise->set_value();
+            }
+        );
+        return future;
+    }
+
+    void CoreEngine::processMainThreadTasks() {
+        std::queue<std::function<void()>> tasks;
+
+        {
+            std::lock_guard lock(_mainThreadQueueMutex);
+            std::swap(tasks, _mainThreadQueue);
+        }
+
+        while (!tasks.empty())
+        {
+            try {
+                tasks.front()();
+            } catch (const std::exception &e) {
+                _logger.error() << "Exception thrown by task executed on main thread because: " << e.what() << std::endl;
+            }
+            tasks.pop();
         }
     }
 }
