@@ -5,9 +5,8 @@
 ** main
 */
 
-#include "core/APluginLibrary.hpp"
+#include "../libs/core/include/core/dlib/APluginLibrary.hpp"
 #include "core/CoreEngine.hpp"
-#include "core/PluginLibraryFactory.hpp"
 
 int main(const int argc, char const *const *argv)
 {

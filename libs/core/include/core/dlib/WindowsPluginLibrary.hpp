@@ -6,7 +6,7 @@
     #include <exception>
 
     #include "APluginLibrary.hpp"
-    #include "core/APluginLibrary.hpp"
+#include "APluginLibrary.hpp"
 
 namespace core {
 

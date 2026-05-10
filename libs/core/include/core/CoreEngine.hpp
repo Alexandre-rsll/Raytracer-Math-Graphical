@@ -11,7 +11,7 @@
     #include <thread>
 
     #include "logger/Logger.hpp"
-    #include "core/APluginLibrary.hpp"
+    #include "dlib/APluginLibrary.hpp"
     #include "core/IEngineAPI.hpp"
     #include  "core/Scene.hpp"
 
