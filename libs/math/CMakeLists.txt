@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+project(math)
+
+add_library(${PROJECT_NAME} STATIC)
+add_subdirectory(src)
+
+target_compile_options(${PROJECT_NAME} PRIVATE -fPIC)
+
+target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

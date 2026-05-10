@@ -1,13 +1,10 @@
 /*
 ** EPITECH PROJECT, 2026
-** raytracer
+** core
 ** File description:
 ** entrypoint
 */
 
-#include <memory>
-
-#include "raytracer/IPlugin.hpp"
 #include "PrimitivePlugin.hpp"
 
 extern "C" {
@@ -15,7 +12,7 @@ extern "C" {
     #ifdef _WIN32
     __declspec(dllexport) 
     #endif //_WIN32
-    raytracer::IPlugin *buildInstance()
+    core::IPlugin *buildInstance()
     {
         return new primitivePL::PrimitivePlugin();
     }

@@ -1,3 +1,2 @@
-cmake_minimum_required(VERSION 3.28.3)
-
+add_subdirectory(SfmlPL)
 add_subdirectory(primitivesPL)
