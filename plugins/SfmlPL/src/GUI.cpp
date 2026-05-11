@@ -69,6 +69,9 @@ namespace SfmlPL {
             image.create(api.getCanva().getWidth(), api.getCanva().getHeight(), api.getCanva().getGrid());
             texture.loadFromImage(image);
             sprite.setTexture(texture);
+            const float xScale = static_cast<float>(_window.getSize().x) / static_cast<float>(texture.getSize().x);
+            const float yScale = static_cast<float>(_window.getSize().y) / static_cast<float>(texture.getSize().y);
+            sprite.setScale(xScale, yScale);
             api.runOnMainThread([&]() {
                 _window.clear(sf::Color::Black);
                 _window.draw(sprite);

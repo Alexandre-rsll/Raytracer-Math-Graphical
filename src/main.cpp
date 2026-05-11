@@ -68,11 +68,9 @@ int main(const int argc, char const *const *argv)
         auto &renderer = core.getRegistries().getRendererRegistry().get(rendererName);
 
         state = renderer.render(*scene, core.getCanva());
-        std::cout << "Scoping" << std::endl;
     } catch (const std::exception &e) {
         std::cerr << "Error while rendering: " << e.what() << std::endl;
     }
-        std::cout << "Scoping V 2" << std::endl;
 
     do {
         core.processMainThreadTasks();
