@@ -12,29 +12,28 @@
 
     #include "helper/TypeNameHelper.hpp"
     #include "logger/Logger.hpp"
-    #include "core/IEntityFactory.hpp"
     #include "core/IRenderer.hpp"
-    #include "core/Registry.hpp"
+    #include "core/ISceneParserRegistries.hpp"
 
 namespace core {
 
-    using EntityFactoryRegistry = Registry<IEntityFactory>;
     using RendererRegistry = Registry<IRenderer>;
 
-    class Registries {
+    class Registries : public ISceneParserRegistries {
     public:
         Registries() : _logger(logger::classicOut)
         {
             _logger.debug() << "Registries created !" << std::endl;
         };
-        ~Registries()
+
+        ~Registries() override
         {
             _logger.debug() << "Registries destructed !" << std::endl;
-
         };
 
-        EntityFactoryRegistry &getEntityFactoryRegistry() noexcept { return _entityFactoryRegistry; };
-        RendererRegistry &getRendererRegistry() noexcept { return _rendererRegistry; };
+        [[nodiscard]] EntityFactoryRegistry &getEntityFactoryRegistry() noexcept override { return _entityFactoryRegistry; };
+        [[nodiscard]] const EntityFactoryRegistry &getEntityFactoryRegistry() const noexcept override { return _entityFactoryRegistry; };
+        [[nodiscard]] RendererRegistry &getRendererRegistry() noexcept { return _rendererRegistry; };
 
     private:
         EntityFactoryRegistry _entityFactoryRegistry;

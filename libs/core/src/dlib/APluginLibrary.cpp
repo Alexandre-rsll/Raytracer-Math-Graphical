@@ -5,7 +5,7 @@
 ** APluginLibrary
 */
 
-#include "core/APluginLibrary.hpp"
+#include "../../include/core/dlib/APluginLibrary.hpp"
 
 namespace core {
     void APluginLibrary::load(const std::string &path)

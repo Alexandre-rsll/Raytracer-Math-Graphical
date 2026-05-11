@@ -8,6 +8,8 @@
 #ifndef IENGINEAPI_HPP
     #define IENGINEAPI_HPP
 
+#include <future>
+
     #include "cli/CLIManager.hpp"
     #include "core/Canva.hpp"
     #include "core/Registries.hpp"
@@ -27,6 +29,7 @@ namespace core {
 
         [[nodiscard]] virtual const Scene &getScene() const = 0;
 
+        virtual std::future<void> runOnMainThread(std::function<void()> fn) = 0;
     };
 
 }

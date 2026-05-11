@@ -8,8 +8,8 @@
 #ifndef APLUGINLIBRARY_HPP
     #define APLUGINLIBRARY_HPP
 
-    #include "ProgramException.hpp"
-    #include "core/IPlugin.hpp"
+    #include "../ProgramException.hpp"
+#include "core/IPlugin.hpp"
 
 namespace core {
 

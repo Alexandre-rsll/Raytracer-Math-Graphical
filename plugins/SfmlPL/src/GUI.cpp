@@ -18,6 +18,7 @@ namespace SfmlPL {
     {
         _logger.info() << "Starting GUI..." << std::endl;
         _thread = std::thread(&GUI::_guiLoop, std::ref(*this), std::ref(api));
+        _isRunning = true;
         _logger.info() << "GUI started..." << std::endl;
     }
 
@@ -28,6 +29,7 @@ namespace SfmlPL {
             _stopTrigger = true;
             _logger.info() << "Stopping GUI..." << std::endl;
             wait();
+            _isRunning = false;
             _logger.info() << "GUI Stopped..." << std::endl;
             _stopTrigger = false;
         }
@@ -39,29 +41,44 @@ namespace SfmlPL {
         sf::Texture texture;
         sf::Sprite sprite;
 
-        _window.create(sf::VideoMode{1920, 1080}, "Raytracer");
+        api.runOnMainThread([&]() {
+            _logger.info() << "Creating window of size: " << api.getCanva().getWidth() << "x" << api.getCanva().getHeight() << std::endl;
+            _window.create(sf::VideoMode{api.getCanva().getWidth(), api.getCanva().getHeight()}, "Raytracer");
+            _window.setFramerateLimit(30);
+        }).wait();
 
         while (_window.isOpen()) {
-            sf::Event e;
+            api.runOnMainThread([&]() {
+                sf::Event e;
 
-            while (_window.pollEvent(e)) {
-                if (e.type == sf::Event::Closed) {
-                    _window.close();
-                    break;
+                while (_window.pollEvent(e)) {
+                    if (e.type == sf::Event::Closed) {
+                        _stopTrigger = true;
+                        break;
+                    }
                 }
-            }
+            }).wait();
 
             if (_stopTrigger) {
-                _window.close();
+                api.runOnMainThread([&]() {
+                    _window.close();
+                });
                 break;
             }
+
             image.create(api.getCanva().getWidth(), api.getCanva().getHeight(), api.getCanva().getGrid());
             texture.loadFromImage(image);
             sprite.setTexture(texture);
-            _window.clear(sf::Color::Black);
-            _window.draw(sprite);
-            _window.display();
+            const float xScale = static_cast<float>(_window.getSize().x) / static_cast<float>(texture.getSize().x);
+            const float yScale = static_cast<float>(_window.getSize().y) / static_cast<float>(texture.getSize().y);
+            sprite.setScale(xScale, yScale);
+            api.runOnMainThread([&]() {
+                _window.clear(sf::Color::Black);
+                _window.draw(sprite);
+                _window.display();
+            });
         }
+        _isRunning = false;
     }
 
     void GUI::wait()
@@ -70,5 +87,10 @@ namespace SfmlPL {
             _thread.value().join();
             _thread = std::nullopt;
         }
+    }
+
+    [[nodiscard]] bool GUI::isFinished() const
+    {
+        return !_window.isOpen() && !_isRunning;
     }
 }

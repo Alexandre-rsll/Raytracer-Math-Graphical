@@ -10,14 +10,14 @@
 
     #include <memory>
 
-    #include "core/APluginLibrary.hpp"
+    #include "core/dlib/APluginLibrary.hpp"
 
     #if defined(__unix__)
-        #include "core/UnixPluginLibrary.hpp"
-        static const inline std::string LIB_EXTENSION = ".so";
+        #include "core/dlib/UnixPluginLibrary.hpp"
+        static inline constexpr std::string LIB_EXTENSION = ".so";
     #elif defined(__APPLE__)
-        #include "core/UnixPluginLibrary.hpp"
-        static const inline std::string LIB_EXTENSION = ".dylib";
+        #include "core/dlib/UnixPluginLibrary.hpp"
+        static inline constexpr std::string LIB_EXTENSION = ".dylib";
     #elif defined(_WIN32)
         #include "core/WindowsPluginLibrary.hpp"
         static const inline std::string LIB_EXTENSION = ".dll";

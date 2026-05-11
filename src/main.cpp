@@ -5,9 +5,9 @@
 ** main
 */
 
-#include "core/APluginLibrary.hpp"
+#include "core/dlib/APluginLibrary.hpp"
 #include "core/CoreEngine.hpp"
-#include "core/PluginLibraryFactory.hpp"
+#include "core/renderer/DefaultRenderer.hpp"
 
 int main(const int argc, char const *const *argv)
 {
@@ -31,7 +31,10 @@ int main(const int argc, char const *const *argv)
     .setHasValue(true)
     .setDefaultValue("default")
     .build()
-);
+    );
+
+    core.getRegistries().getRendererRegistry().addToRegistry("default", std::make_unique<core::DefaultRenderer>());
+
     params.emplace_back("--scene");
     for (std::uint32_t i = 1; i < argc; i++) {
         params.emplace_back(argv[i]);
@@ -48,12 +51,30 @@ int main(const int argc, char const *const *argv)
         return 84;
     }
     core.startPlugins();
+
+    const std::string &scenePath = core.getCLIManager().getConfig("scene").value.value();
+
+    std::unique_ptr<core::Scene> scene;
+
     try {
-        //core.run();
+        scene = core.getSceneParser().buildScene(scenePath);
     } catch (const std::exception &e) {
-        std::cerr << "Error while running program: " << e.what() << std::endl;
-        return 84;
+        std::cerr << "Error while building scene: " << e.what() << std::endl;
     }
+
+    std::future<void> state;
+    try {
+        auto &rendererName = core.getCLIManager().getConfig("renderer").value.value();
+        auto &renderer = core.getRegistries().getRendererRegistry().get(rendererName);
+
+        state = renderer.render(*scene, core.getCanva());
+    } catch (const std::exception &e) {
+        std::cerr << "Error while rendering: " << e.what() << std::endl;
+    }
+
+    do {
+        core.processMainThreadTasks();
+    } while (!core.arePluginsFinished());
     core.waitPlugins();
     return 0;
 }

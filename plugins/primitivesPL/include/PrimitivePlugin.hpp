@@ -17,21 +17,14 @@ namespace primitivePL {
     static const std::string PLUGIN_NAME = "PrimitivePL";
 
     class PrimitivePlugin : public core::IPlugin {
-        void load(core::Registries &registries) override
-        {
-            std::cout << "PRIMITIVE PLUGIN" <<std::endl;
-        };
-        void initialize(cli::CLIManager &cliManager) override {}
-
-        [[nodiscard]] const std::string &getName() const override
-        {
-            return PLUGIN_NAME;
-        }
-        void start(core::IEngineAPI &api) override {}
-
-        void stop() override {};
-
-        void waitEnd() override {};
+    public:
+        void load(core::Registries &registries) override;
+        void initialize(cli::CLIManager &cliManager) override;
+        [[nodiscard]] const std::string &getName() const override;
+        void start(core::IEngineAPI &api) override;
+        void stop() override;
+        void waitEnd() override;
+        [[nodiscard]] bool isFinished() const override;
     };
 
 }

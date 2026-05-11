@@ -8,12 +8,14 @@
 #ifndef COREENGINE_HPP
     #define COREENGINE_HPP
 
+    #include <queue>
     #include <thread>
 
     #include "logger/Logger.hpp"
-    #include "core/APluginLibrary.hpp"
+    #include "dlib/APluginLibrary.hpp"
     #include "core/IEngineAPI.hpp"
     #include  "core/Scene.hpp"
+#include "core/SceneParser.hpp"
 
 namespace core {
 
@@ -25,12 +27,13 @@ namespace core {
 
     class CoreEngine : public IEngineAPI {
     public:
-        explicit CoreEngine() : _canva(1920, 1080) {};
+        explicit CoreEngine() : _canva(1920, 1080), _sceneParser(_registries) {};
         ~CoreEngine() override;
 
         void initialize(const std::vector<std::string> &params);
         void loadPlugins(const std::string &folderPath);
         void startPlugins();
+        bool arePluginsFinished() const;
         void waitPlugins();
         void run();
 
@@ -44,6 +47,13 @@ namespace core {
 
         [[nodiscard]] const Scene &getScene() const override { return _scene; }
 
+        [[nodiscard]] SceneParser &getSceneParser() { return _sceneParser; }
+        [[nodiscard]] const SceneParser &getSceneParser() const { return _sceneParser; }
+
+        std::future<void> runOnMainThread(std::function<void()> fn) override;
+
+        void processMainThreadTasks();
+
     private:
         cli::CLIManager _cliManager;
         Registries _registries;
@@ -52,6 +62,9 @@ namespace core {
         logger::Logger _logger;
         Scene _scene;
         std::thread _renderingThread;
+        std::queue<std::function<void()>> _mainThreadQueue;
+        std::mutex _mainThreadQueueMutex;
+        SceneParser _sceneParser;
     };
 
 }

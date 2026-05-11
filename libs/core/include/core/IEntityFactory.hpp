@@ -15,10 +15,12 @@
 
 namespace core {
 
+    class SceneParser;
+
     class IEntityFactory {
     public:
         virtual ~IEntityFactory() = default;
-        virtual std::unique_ptr<IEntity> build(const libconfig::Setting &config) = 0;
+        [[nodiscard]] virtual std::unique_ptr<IEntity> build(SceneParser &parser, const libconfig::Setting &config) const = 0;
     };
 }
 

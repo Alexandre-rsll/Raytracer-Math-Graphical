@@ -10,7 +10,7 @@
 
     #include <dlfcn.h>
 
-    #include "core/APluginLibrary.hpp"
+    #include "APluginLibrary.hpp"
 
 namespace core {
 
