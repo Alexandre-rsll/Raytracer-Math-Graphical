@@ -12,7 +12,7 @@ namespace core {
     {
         libconfig::Config cfg;
 
-        cfg.readFile(config);
+        cfg.readFile(config.c_str());
         return buildScene(cfg.getRoot());
     }
 

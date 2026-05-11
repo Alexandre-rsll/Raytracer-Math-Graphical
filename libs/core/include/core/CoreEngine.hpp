@@ -8,6 +8,7 @@
 #ifndef COREENGINE_HPP
     #define COREENGINE_HPP
 
+    #include <queue>
     #include <thread>
 
     #include "logger/Logger.hpp"

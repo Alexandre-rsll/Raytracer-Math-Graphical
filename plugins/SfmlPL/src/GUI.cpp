@@ -42,6 +42,7 @@ namespace SfmlPL {
         sf::Sprite sprite;
 
         api.runOnMainThread([&]() {
+            _logger.info() << "Creating window of size: " << api.getCanva().getWidth() << "x" << api.getCanva().getHeight() << std::endl;
             _window.create(sf::VideoMode{api.getCanva().getWidth(), api.getCanva().getHeight()}, "Raytracer");
             _window.setFramerateLimit(30);
         }).wait();
@@ -52,22 +53,27 @@ namespace SfmlPL {
 
                 while (_window.pollEvent(e)) {
                     if (e.type == sf::Event::Closed) {
-                        _window.close();
+                        _stopTrigger = true;
                         break;
                     }
                 }
             }).wait();
 
             if (_stopTrigger) {
-                _window.close();
+                api.runOnMainThread([&]() {
+                    _window.close();
+                });
                 break;
             }
+
             image.create(api.getCanva().getWidth(), api.getCanva().getHeight(), api.getCanva().getGrid());
             texture.loadFromImage(image);
             sprite.setTexture(texture);
-            _window.clear(sf::Color::Black);
-            _window.draw(sprite);
-            _window.display();
+            api.runOnMainThread([&]() {
+                _window.clear(sf::Color::Black);
+                _window.draw(sprite);
+                _window.display();
+            });
         }
         _isRunning = false;
     }
