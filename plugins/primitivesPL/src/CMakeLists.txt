@@ -4,5 +4,5 @@ add_subdirectory(factory)
 target_sources(${PROJECT_NAME}
     PRIVATE
         entrypoint.cpp
-        PrimitivePlugin.cpp
+        PrimitivesPlugin.cpp
 )

@@ -81,10 +81,12 @@ namespace core {
             << width << ' ' << height << std::endl
             << "255" << std::endl;
 
-        for (std::uint16_t x = 0; x < width; x++) {
-            for (std::uint16_t y = 0; y < height; y++) {
+        for (std::uint16_t y = 0; y < height; y++) {
+            for (std::uint16_t x = 0; x < width; x++) {
                 const Color c = canva.getPixel(x, y);
-                os << c.ir() << ' ' << c.ig() << ' ' << c.ib() << std::endl;
+                os << static_cast<short>(c.ir()) << ' '
+                   << static_cast<short>(c.ig()) << ' '
+                   << static_cast<short>(c.ib()) << std::endl;
             }
         }
         return os;

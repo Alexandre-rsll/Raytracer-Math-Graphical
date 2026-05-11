@@ -10,7 +10,7 @@
 
     #include <algorithm>
     #include <cmath>
-    #include <iosfwd>
+    #include <ostream>
 
 namespace core {
 

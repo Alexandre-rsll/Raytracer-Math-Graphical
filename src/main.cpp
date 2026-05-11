@@ -5,9 +5,12 @@
 ** main
 */
 
+#include <fstream>
+
 #include "core/dlib/APluginLibrary.hpp"
 #include "core/CoreEngine.hpp"
 #include "core/renderer/DefaultRenderer.hpp"
+#include "core/ILight.hpp"
 
 int main(const int argc, char const *const *argv)
 {
@@ -62,12 +65,18 @@ int main(const int argc, char const *const *argv)
         std::cerr << "Error while building scene: " << e.what() << std::endl;
     }
 
-    std::future<void> state;
+    std::future<void> future;
     try {
         auto &rendererName = core.getCLIManager().getConfig("renderer").value.value();
         auto &renderer = core.getRegistries().getRendererRegistry().get(rendererName);
 
-        state = renderer.render(*scene, core.getCanva());
+        future = std::async(std::launch::async, [&]() {
+            renderer.render(*scene, core.getCanva()).wait();
+            std::ofstream file(scenePath + ".ppm");
+            file << core.getCanva();
+            file.close();
+
+        });
     } catch (const std::exception &e) {
         std::cerr << "Error while rendering: " << e.what() << std::endl;
     }
@@ -76,5 +85,6 @@ int main(const int argc, char const *const *argv)
         core.processMainThreadTasks();
     } while (!core.arePluginsFinished());
     core.waitPlugins();
+    future.wait();
     return 0;
 }

@@ -7,6 +7,8 @@
 
 #include "core/renderer/DefaultRenderer.hpp"
 
+#include <iostream>
+
 namespace core {
     std::future<void> DefaultRenderer::render(const Scene &scene, Canva &canva)
     {
@@ -21,20 +23,29 @@ namespace core {
                         const double u = static_cast<double>(x) / canvaWidth;
                         const double v = static_cast<double>(y) / canvaHeight;
                         canva.pushPixel(x, y, Color(
-                            u,
-                            v,
+                            0,
+                            0,
                             0
                             ));
                         Ray ray = camera.getRay(u, v);
                         RayCollision collision;
-                        for (const std::unique_ptr<IEntity> &entity : scene.getEntities()) {
-                            if (entity->hit(ray, math::Interval(0, math::INFINITE), collision)) {
-                                canva.pushPixel(x, y, Color(
-                                    u,
-                                    v,
-                                    1
-                                    ));
+
+                        if (scene.hit(ray, math::Interval(0, math::INFINITE), collision)) {
+                            Color color;
+                            for (const std::unique_ptr<ILight> &light : scene.getLights()) {
+                                Ray lumRay(
+                                    collision.hitPoint,
+                                    math::Vector3dUtil::normalized(light->getLightDirection(collision.hitPoint))
+                                );
+
+                                RayCollision rayCollision;
+
+                                if (!scene.hit(lumRay, math::Interval(0.0001, light->getDistance(collision.hitPoint)), rayCollision)) {
+                                    color += light->getIllumination(collision.hitPoint, collision.vecNormal);
+                                }
                             }
+                            color.clamp();
+                            canva.pushPixel(x, y, color);
                         }
                     }
                 }
