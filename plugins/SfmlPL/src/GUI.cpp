@@ -42,7 +42,8 @@ namespace SfmlPL {
         sf::Sprite sprite;
 
         api.runOnMainThread([&]() {
-            _window.create(sf::VideoMode{1920, 1080}, "Raytracer");
+            _window.create(sf::VideoMode{api.getCanva().getWidth(), api.getCanva().getHeight()}, "Raytracer");
+            _window.setFramerateLimit(30);
         }).wait();
 
         while (_window.isOpen()) {

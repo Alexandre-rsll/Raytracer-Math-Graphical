@@ -12,6 +12,8 @@
     #include <string>
     #include <unordered_map>
 
+    #include "logger/Logger.hpp"
+
 namespace core {
 
     template<typename T>
@@ -30,7 +32,7 @@ namespace core {
         void addToRegistry(const std::string &name, std::unique_ptr<T> obj)
         {
             _logger.info() << "Registering '" << name <<"'" << std::endl;
-            _registry[name] = obj;
+            _registry[name] = std::move(obj);
         }
 
         const T &get(const std::string &name) const

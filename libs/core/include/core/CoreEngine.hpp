@@ -14,6 +14,7 @@
     #include "dlib/APluginLibrary.hpp"
     #include "core/IEngineAPI.hpp"
     #include  "core/Scene.hpp"
+#include "core/SceneParser.hpp"
 
 namespace core {
 
@@ -25,7 +26,7 @@ namespace core {
 
     class CoreEngine : public IEngineAPI {
     public:
-        explicit CoreEngine() : _canva(1920, 1080) {};
+        explicit CoreEngine() : _canva(1920, 1080), _sceneParser(_registries) {};
         ~CoreEngine() override;
 
         void initialize(const std::vector<std::string> &params);
@@ -45,6 +46,9 @@ namespace core {
 
         [[nodiscard]] const Scene &getScene() const override { return _scene; }
 
+        [[nodiscard]] SceneParser &getSceneParser() { return _sceneParser; }
+        [[nodiscard]] const SceneParser &getSceneParser() const { return _sceneParser; }
+
         std::future<void> runOnMainThread(std::function<void()> fn) override;
 
         void processMainThreadTasks();
@@ -59,6 +63,7 @@ namespace core {
         std::thread _renderingThread;
         std::queue<std::function<void()>> _mainThreadQueue;
         std::mutex _mainThreadQueueMutex;
+        SceneParser _sceneParser;
     };
 
 }

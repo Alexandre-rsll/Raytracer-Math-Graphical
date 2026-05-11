@@ -1,0 +1,46 @@
+/*
+** EPITECH PROJECT, 2026
+** raytracer
+** File description:
+** SceneParser
+*/
+
+#ifndef RAYTRACER_SCENEPARSER_HPP
+    #define RAYTRACER_SCENEPARSER_HPP
+
+    #include "core/ISceneParserRegistries.hpp"
+    #include "core/ProgramException.hpp"
+    #include "core/Scene.hpp"
+    #include "logger/Logger.hpp"
+
+namespace core {
+
+    class SceneParserException : public ProgramException {
+    public:
+        explicit SceneParserException(const std::string &msg) : ProgramException(msg) {}
+        explicit SceneParserException(const std::string &msg, const std::exception &reason) : ProgramException(msg, reason) {}
+    };
+
+    class SceneParser {
+    public:
+        explicit SceneParser(const ISceneParserRegistries &registries) : _registries(registries) {};
+        ~SceneParser() = default;
+
+        [[nodiscard]] std::unique_ptr<Scene> buildScene(const std::string &config);
+        [[nodiscard]] std::unique_ptr<Scene> buildScene(const libconfig::Setting &config);
+
+        [[nodiscard]] std::unique_ptr<IEntity> buildEntity(const libconfig::Setting &config);
+
+        [[nodiscard]] static Camera buildCamera(const libconfig::Setting &config, const std::string &key = "");
+        [[nodiscard]] static math::Vector3d buildVector3d(const libconfig::Setting &config, bool isComplete, const std::string &key = "");
+        [[nodiscard]] static double buildDouble(const libconfig::Setting &config, const std::string &key = "", bool optional = false);
+        [[nodiscard]] static const libconfig::Setting &getSetting(const libconfig::Setting &config, const std::string &key);
+
+    private:
+        const ISceneParserRegistries &_registries;
+        logger::Logger _logger;
+    };
+
+}
+
+#endif //RAYTRACER_SCENEPARSER_HPP

@@ -1,0 +1,141 @@
+/*
+** EPITECH PROJECT, 2026
+** raytracer
+** File description:
+** SceneParser
+*/
+
+#include "core/SceneParser.hpp"
+
+namespace core {
+    std::unique_ptr<Scene> SceneParser::buildScene(const std::string &config)
+    {
+        libconfig::Config cfg;
+
+        cfg.readFile(config);
+        return buildScene(cfg.getRoot());
+    }
+
+    std::unique_ptr<IEntity> SceneParser::buildEntity(const libconfig::Setting &config)
+    {
+        if (!config.exists("name")) {
+            throw SceneParserException("Invalid entity without 'name' key");
+        }
+        const std::string &name = config.lookup("name");
+
+        if (!_registries.getEntityFactoryRegistry().haveInRegistry(name)) {
+            throw SceneParserException("Entity \"" + name + "\" does not exist");
+        }
+
+        try {
+            auto a = _registries.getEntityFactoryRegistry().get(name).build(*this, config);
+            return std::move(a);
+        } catch (const std::exception &e) {
+            throw SceneParserException("Entity Parsing of \"" + name + "\" failed", e);
+        }
+    }
+
+    std::unique_ptr<Scene> SceneParser::buildScene(const libconfig::Setting &config)
+    {
+        auto scene = std::make_unique<Scene>();
+
+        scene->setCamera(buildCamera(config, "camera"));
+
+        if (!config.exists("entities")) {
+            throw SceneParserException("No entities found");
+        }
+        const libconfig::Setting &entities = config.lookup("entities");
+
+        if (!entities.isList()) {
+            throw SceneParserException("'entities' is not a list");
+        }
+
+
+        for (libconfig::SettingConstIterator it(entities); it!=entities.end(); ++it) {
+            const libconfig::Setting &entity = *it;
+
+            try {
+                scene->addEntity(std::move(buildEntity(entity)));
+            } catch (const std::exception &e) {
+                _logger.warning() << e.what() << " (skipped)" << std::endl;
+            }
+        }
+        return scene;
+    }
+
+    [[nodiscard]] const libconfig::Setting &SceneParser::getSetting(const libconfig::Setting &config, const std::string &key)
+    {
+        if (!config.exists(key)) {
+            throw SceneParserException("key '" + config.getPath() + "." + key + "' does not exist");
+        }
+        return config.lookup(key);
+    }
+
+    double SceneParser::buildDouble(const libconfig::Setting &config, const std::string &key, const bool optional)
+    {
+        try {
+            auto &conf = key.empty() ? config : getSetting(config, key);
+
+            if (!conf.isNumber()) {
+                throw SceneParserException("key '" + conf.getPath() + "' is not a number)");
+            }
+            return conf;
+        } catch (const std::exception &_) {
+            if (optional) {
+                return 0;
+            }
+            throw;
+        }
+    }
+
+    [[nodiscard]] math::Vector3d SceneParser::buildVector3d(
+        const libconfig::Setting &config,
+        const bool isComplete,
+        const std::string &key)
+    {
+        math::Vector3d v;
+
+        auto &conf = key.empty() ? config : getSetting(config, key);
+
+        try {
+            v.setX(buildDouble(conf, "x", !isComplete));
+            v.setY(buildDouble(conf, "y", !isComplete));
+            v.setZ(buildDouble(conf, "z", !isComplete));
+        } catch (const std::exception &e) {
+            throw SceneParserException("Impossible to create Vector at '" + conf.getPath() + "'", e);
+        }
+        return v;
+    }
+
+    Camera SceneParser::buildCamera(const libconfig::Setting &config, const std::string &key)
+    {
+        try {
+            const libconfig::Setting &conf = key.empty() ? config : getSetting(config, key);
+
+            const math::Vector3d direction = buildVector3d(conf, true, "direction");
+            const math::Point3d position = buildVector3d(conf, true, "position").toPoint();
+            const double rollDegrees = buildDouble(conf, "roll", true);
+
+            double fovDegrees = buildDouble(conf, "fov", true);
+            if (fovDegrees < 0.0) {
+                fovDegrees = 90;
+            }
+
+            math::Vector3d aspectVec = buildVector3d(conf, false, "aspect");
+
+            if (aspectVec.getX() <= 0) {
+                aspectVec.setX(16);
+            }
+            if (aspectVec.getY() <= 0) {
+                aspectVec.setY(9);
+            }
+            const double aspectRatio = aspectVec.getX() / aspectVec.getY();
+
+            return Camera(direction, position, rollDegrees, fovDegrees, aspectRatio);
+
+        } catch (const std::exception &e) {
+            const std::string path = config.getPath() + (key.empty() ? "" : "." + key);
+            throw SceneParserException("Impossible to build Camera at '" + path + "'", e);
+        }
+    }
+}

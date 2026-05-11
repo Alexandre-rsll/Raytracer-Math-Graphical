@@ -8,7 +8,10 @@
 #ifndef IRENDERER_HPP
     #define IRENDERER_HPP
 
-    #include "Scene.hpp"
+    #include <future>
+
+    #include "core/Scene.hpp"
+    #include "core/Canva.hpp"
 
 namespace core {
 
@@ -16,7 +19,7 @@ namespace core {
     public:
         virtual ~IRenderer() = default;
 
-        virtual void render(const Scene &scene, Canva &canva) = 0;
+        virtual std::future<void> render(const Scene &scene, Canva &canva) = 0;
     };
 
 }

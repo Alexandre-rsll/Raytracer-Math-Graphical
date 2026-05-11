@@ -43,6 +43,12 @@ namespace core {
 
         [[nodiscard]] Ray getRay(double u, double v) const noexcept;
 
+        [[nodiscard]] math::Vector3d getDirection() const noexcept { return _direction; }
+        [[nodiscard]] math::Point3d getOrigin() const noexcept { return _origin; }
+        [[nodiscard]] double getRollDeg() const noexcept { return _rollDeg; }
+        [[nodiscard]] double getFovDeg() const noexcept { return _fovDeg; }
+        [[nodiscard]] double getAspectRatio() const noexcept { return _aspectRatio; }
+
         void setDirection(const math::Vector3d &direction)
         {
             _direction = direction;

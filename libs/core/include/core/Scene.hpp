@@ -8,6 +8,8 @@
 #ifndef SCENE_HPP
     #define SCENE_HPP
 
+#include <iostream>
+
     #include "core/Camera.hpp"
     #include "core/IEntity.hpp"
 
@@ -18,12 +20,16 @@ namespace core {
         explicit Scene() = default;
         ~Scene() = default;
 
-        const Camera &getCamera() const { return _camera; }
-        const std::vector<std::unique_ptr<IEntity>> &getEntities() const { return _entities; }
+        [[nodiscard]] const Camera &getCamera() const { return _camera; }
+
+        void setCamera(const Camera &camera) { _camera = camera; }
+
+        [[nodiscard]] const std::vector<std::unique_ptr<IEntity>> &getEntities() const { return _entities; }
+        void registerEntity(std::unique_ptr<IEntity> entity) { _entities.push_back(std::move(entity)); }
 
         void addEntity(std::unique_ptr<IEntity> entity)
         {
-            _entities.push_back(std::move(entity));
+            _entities.emplace_back(std::move(entity));
         }
 
     private:
