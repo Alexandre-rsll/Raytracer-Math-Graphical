@@ -130,4 +130,24 @@ namespace math {
             get(1, 0) * x + get(1, 1) * y + get(1, 2) * z,
             get(2, 0) * x + get(2, 1) * y + get(2, 2) * z);
     }
+
+
+    Point3d MatrixTransformation::transformPoint(const Point3d &point) const noexcept
+    {
+        const double x = point.getX();
+        const double y = point.getY();
+        const double z = point.getZ();
+        const double w = get(3, 0) * x + get(3, 1) * y + get(3, 2) * z + get(3, 3);
+
+        if (w == 0.0 || w == 1.0) {
+            return Point3d(
+                get(0, 0) * x + get(0, 1) * y + get(0, 2) * z + get(0, 3),
+                get(1, 0) * x + get(1, 1) * y + get(1, 2) * z + get(1, 3),
+                get(2, 0) * x + get(2, 1) * y + get(2, 2) * z + get(2, 3));
+        }
+        return Point3d(
+            (get(0, 0) * x + get(0, 1) * y + get(0, 2) * z + get(0, 3)) / w,
+            (get(1, 0) * x + get(1, 1) * y + get(1, 2) * z + get(1, 3)) / w,
+            (get(2, 0) * x + get(2, 1) * y + get(2, 2) * z + get(2, 3)) / w);
+    }
 }

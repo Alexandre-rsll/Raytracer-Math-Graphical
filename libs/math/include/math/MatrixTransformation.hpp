@@ -34,6 +34,7 @@ namespace math {
         [[nodiscard]] MatrixTransformation transposed() const noexcept;
 
         [[nodiscard]] Vector3d transformVector(const Vector3d &vector) const noexcept;
+        [[nodiscard]] Point3d transformPoint(const Point3d &point) const noexcept;
 
     private:
         std::array<double, 16> _values;
