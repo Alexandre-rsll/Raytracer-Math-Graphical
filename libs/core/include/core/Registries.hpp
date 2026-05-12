@@ -37,19 +37,23 @@ namespace core {
         [[nodiscard]] const EntityFactoryRegistry &getEntityFactoryRegistry() const noexcept override { return _entityFactoryRegistry; };
         [[nodiscard]] RendererRegistry &getRendererRegistry() noexcept { return _rendererRegistry; };
         [[nodiscard]] const LightFactoryRegistry &getLightFactory() const noexcept override { return _lightFactoryRegistry; };
-        [[nodiscard]] LightFactoryRegistry &getLightFactory() noexcept  override{ return _lightFactoryRegistry; };
+        [[nodiscard]] LightFactoryRegistry &getLightFactory() noexcept  override { return _lightFactoryRegistry; };
+        [[nodiscard]] const MaterialFactoryRegistry &getMaterialFactoryRegistry() const noexcept override { return _materialFactoryRegistry; }
+        [[nodiscard]] MaterialFactoryRegistry &getMaterialFactoryRegistry() noexcept override { return _materialFactoryRegistry; }
 
         void clear()
         {
             _entityFactoryRegistry.clear();
             _rendererRegistry.clear();
             _lightFactoryRegistry.clear();
+            _materialFactoryRegistry.clear();
         }
 
     private:
         EntityFactoryRegistry _entityFactoryRegistry;
         RendererRegistry _rendererRegistry;
         LightFactoryRegistry _lightFactoryRegistry;
+        MaterialFactoryRegistry _materialFactoryRegistry;
 
         logger::Logger _logger;
     };

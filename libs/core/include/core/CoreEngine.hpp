@@ -11,11 +11,11 @@
     #include <queue>
     #include <thread>
 
-    #include "logger/Logger.hpp"
-    #include "dlib/APluginLibrary.hpp"
     #include "core/IEngineAPI.hpp"
-    #include  "core/Scene.hpp"
-#include "core/SceneParser.hpp"
+    #include "core/Scene.hpp"
+    #include "core/SceneParser.hpp"
+    #include "core/dlib/APluginLibrary.hpp"
+    #include "logger/Logger.hpp"
 
 namespace core {
 

@@ -24,16 +24,19 @@ namespace core {
         explicit Scene(
             const Camera &camera,
              std::vector<std::unique_ptr<IEntity>> entities,
-             std::vector<std::unique_ptr<ILight>> lights) :
+             std::vector<std::unique_ptr<ILight>> lights,
+             const Color &ambient = Color()) :
         _camera(camera),
         _entities(std::move(entities)),
-        _lights(std::move(lights)) {}
+        _lights(std::move(lights)),
+        _ambient(ambient) {}
 
         ~Scene() = default;
 
         [[nodiscard]] const Camera &getCamera() const { return _camera; }
         [[nodiscard]] const std::vector<std::unique_ptr<IEntity>> &getEntities() const { return _entities; }
         [[nodiscard]] const std::vector<std::unique_ptr<ILight>> &getLights() const { return _lights; }
+        [[nodiscard]] Color getAmbient() const { return _ambient; }
 
         [[nodiscard]] bool hit(const Ray &ray, const math::Interval &interval, RayCollision &result) const noexcept;
 
@@ -41,6 +44,7 @@ namespace core {
         Camera _camera;
         std::vector<std::unique_ptr<IEntity>> _entities;
         std::vector<std::unique_ptr<ILight>> _lights;
+        Color _ambient;
     };
 
     class SceneBuilder {
@@ -66,20 +70,28 @@ namespace core {
             return *this;
         }
 
+        SceneBuilder &setAmbient(Color ambient)
+        {
+            ambient.clamp();
+            _ambient = ambient;
+            return *this;
+        }
+
         Scene build()
         {
-            return Scene(_camera, std::move(_entities), std::move(_lights));
+            return Scene(_camera, std::move(_entities), std::move(_lights), _ambient);
         }
 
         std::unique_ptr<Scene> buildUnique()
         {
-            return std::make_unique<Scene>(_camera, std::move(_entities), std::move(_lights));
+            return std::make_unique<Scene>(_camera, std::move(_entities), std::move(_lights), _ambient);
         }
 
     private:
         Camera _camera;
         std::vector<std::unique_ptr<IEntity>> _entities;
         std::vector<std::unique_ptr<ILight>> _lights;
+        Color _ambient;
     };
 }
 

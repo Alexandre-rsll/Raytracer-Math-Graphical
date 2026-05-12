@@ -11,11 +11,13 @@
     #include "core/Registry.hpp"
     #include "core/IEntityFactory.hpp"
     #include "core/ILightFactory.hpp"
+    #include "core/IMaterialFactory.hpp"
 
 namespace core {
 
     using EntityFactoryRegistry = Registry<IEntityFactory>;
     using LightFactoryRegistry = Registry<ILightFactory>;
+    using MaterialFactoryRegistry = Registry<IMaterialFactory>;
 
     class ISceneParserRegistries {
     public:
@@ -26,6 +28,9 @@ namespace core {
 
         [[nodiscard]] virtual const LightFactoryRegistry &getLightFactory() const noexcept = 0;
         [[nodiscard]] virtual LightFactoryRegistry &getLightFactory() noexcept = 0;
+
+        [[nodiscard]] virtual const MaterialFactoryRegistry &getMaterialFactoryRegistry() const noexcept = 0;
+        [[nodiscard]] virtual MaterialFactoryRegistry &getMaterialFactoryRegistry() noexcept = 0;
 
     };
 }
