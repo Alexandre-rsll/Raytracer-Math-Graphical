@@ -52,4 +52,17 @@ namespace math {
         matrix.set(2, 2, factor.getZ());
         return matrix;
     }
+
+    MatrixTransformation MatrixTransformation::rotationX(const double radians) noexcept
+    {
+        MatrixTransformation matrix;
+        const double c = std::cos(radians);
+        const double s = std::sin(radians);
+
+        matrix.set(1, 1, c);
+        matrix.set(1, 2, -s);
+        matrix.set(2, 1, s);
+        matrix.set(2, 2, c);
+        return matrix;
+    }
 }
