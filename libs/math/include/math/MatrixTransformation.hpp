@@ -26,6 +26,7 @@ namespace math {
         void set(std::size_t row, std::size_t col, double value) noexcept;
 
         [[nodiscard]] static MatrixTransformation translation(const Vector3d &offset) noexcept;
+        [[nodiscard]] static MatrixTransformation scale(const Vector3d &factor) noexcept;
 
     private:
         std::array<double, 16> _values;

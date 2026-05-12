@@ -42,4 +42,14 @@ namespace math {
         matrix.set(2, 3, offset.getZ());
         return matrix;
     }
+
+    MatrixTransformation MatrixTransformation::scale(const Vector3d &factor) noexcept
+    {
+        MatrixTransformation matrix;
+
+        matrix.set(0, 0, factor.getX());
+        matrix.set(1, 1, factor.getY());
+        matrix.set(2, 2, factor.getZ());
+        return matrix;
+    }
 }
