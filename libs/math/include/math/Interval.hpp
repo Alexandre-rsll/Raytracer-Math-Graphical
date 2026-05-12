@@ -18,7 +18,7 @@ namespace math {
         explicit Interval(const double min, const double max) noexcept : _min(min), _max(max) {}
 
         [[nodiscard]] double getMin() const noexcept { return _min; }
-        [[nodiscard]] double getMax() const noexcept { return _min; }
+        [[nodiscard]] double getMax() const noexcept { return _max; }
 
         void setMin(const double min) noexcept { _min = min; }
         void setMax(const double max) noexcept { _max = max; }

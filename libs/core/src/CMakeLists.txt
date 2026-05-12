@@ -7,4 +7,5 @@ target_sources(${PROJECT_NAME}
         CoreEngine.cpp
         Camera.cpp
         SceneParser.cpp
+        Scene.cpp
 )

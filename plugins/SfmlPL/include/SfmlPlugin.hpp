@@ -37,7 +37,6 @@ namespace SfmlPL {
 
         void load(core::Registries &registries) override
         {
-            std::cout << "SFML PLUGIN" <<std::endl;
         };
 
         [[nodiscard]] const std::string &getName() const override

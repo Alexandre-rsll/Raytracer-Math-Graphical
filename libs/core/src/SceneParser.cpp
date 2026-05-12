@@ -37,9 +37,9 @@ namespace core {
 
     std::unique_ptr<Scene> SceneParser::buildScene(const libconfig::Setting &config)
     {
-        auto scene = std::make_unique<Scene>();
+        auto builder = SceneBuilder();
 
-        scene->setCamera(buildCamera(config, "camera"));
+        builder.setCamera(buildCamera(config, "camera"));
 
         if (!config.exists("entities")) {
             throw SceneParserException("No entities found");
@@ -55,12 +55,49 @@ namespace core {
             const libconfig::Setting &entity = *it;
 
             try {
-                scene->addEntity(std::move(buildEntity(entity)));
+                builder.addEntity(std::move(buildEntity(entity)));
             } catch (const std::exception &e) {
                 _logger.warning() << e.what() << " (skipped)" << std::endl;
             }
         }
-        return scene;
+
+        if (!config.exists("lights")) {
+            throw SceneParserException("No entities found");
+        }
+        const libconfig::Setting &lights = config.lookup("lights");
+
+        if (!lights.isList()) {
+            throw SceneParserException("'lights' is not a list");
+        }
+
+        for (libconfig::SettingConstIterator it(lights); it!=lights.end(); ++it) {
+            const libconfig::Setting &light = *it;
+
+            try {
+                builder.addLight(std::move(buildLight(light)));
+            } catch (const std::exception &e) {
+                _logger.warning() << e.what() << " (skipped)" << std::endl;
+            }
+        }
+        return builder.buildUnique();
+    }
+
+    std::unique_ptr<ILight> SceneParser::buildLight(const libconfig::Setting &config)
+    {
+        if (!config.exists("name")) {
+            throw SceneParserException("Invalid entity without 'name' key");
+        }
+        const std::string &name = config.lookup("name");
+
+
+        try {
+            if (!_registries.getLightFactory().haveInRegistry(name)) {
+                throw SceneParserException("Entity \"" + name + "\" does not exist");
+            }
+            return _registries.getLightFactory().get(name).build(*this, config);
+        } catch (const std::exception &e) {
+            throw SceneParserException("Impossible to parse Light at '" + config.getPath() +"'", e);
+        }
     }
 
     [[nodiscard]] const libconfig::Setting &SceneParser::getSetting(const libconfig::Setting &config, const std::string &key)
@@ -137,5 +174,21 @@ namespace core {
             const std::string path = config.getPath() + (key.empty() ? "" : "." + key);
             throw SceneParserException("Impossible to build Camera at '" + path + "'", e);
         }
+    }
+
+    Color SceneParser::buildColor(const libconfig::Setting &config, const std::string &key)
+    {
+        Color c;
+
+        auto &conf = key.empty() ? config : getSetting(config, key);
+
+        try {
+            c.setR(buildDouble(conf, "r", false));
+            c.setG(buildDouble(conf, "g", false));
+            c.setB(buildDouble(conf, "b", false));
+        } catch (const std::exception &e) {
+            throw SceneParserException("Impossible to create Vector at '" + conf.getPath() + "'", e);
+        }
+        return c;
     }
 }

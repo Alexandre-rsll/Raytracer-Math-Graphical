@@ -155,7 +155,7 @@ namespace math {
             return vec.getX() * vec.getX() + vec.getY() * vec.getY() + vec.getZ() * vec.getZ();
         }
 
-        constexpr static Vector3d normalized(const Vector3d &vec) noexcept
+        [[nodiscard]] constexpr static Vector3d normalized(const Vector3d &vec) noexcept
         {
             return vec / length(vec);
         }

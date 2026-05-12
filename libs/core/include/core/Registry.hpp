@@ -31,7 +31,7 @@ namespace core {
 
         void addToRegistry(const std::string &name, std::unique_ptr<T> obj)
         {
-            _logger.info() << "Registering '" << name <<"'" << std::endl;
+    _logger.info() << "Registering '" << name << "' ptr=" << obj.get() << std::endl;
             _registry[name] = std::move(obj);
         }
 
@@ -48,6 +48,11 @@ namespace core {
         bool haveInRegistry(const std::string &name) const
         {
             return _registry.contains(name);
+        }
+
+        void clear()
+        {
+            _registry.clear();
         }
 
     private:

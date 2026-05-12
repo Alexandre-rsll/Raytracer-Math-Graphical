@@ -2,22 +2,23 @@
 ** EPITECH PROJECT, 2026
 ** core
 ** File description:
-** PrimitivePlugin
+** LightsPlugin
 */
 
-#ifndef PRIMITIVEPLUGIN_HPP
-    #define PRIMITIVEPLUGIN_HPP
-
-    #include <iostream>
+#ifndef LIGHTSPLUGIN_HPP
+    #define LIGHTSPLUGIN_HPP
 
     #include "core/IPlugin.hpp"
 
-namespace primitivePL {
+namespace lightsPL {
 
-    static const std::string PLUGIN_NAME = "PrimitivePL";
+    static constexpr std::string PLUGIN_NAME = "LightsPL";
 
-    class PrimitivePlugin : public core::IPlugin {
+    class LightsPlugin : public core::IPlugin {
     public:
+        explicit LightsPlugin() = default;
+        ~LightsPlugin() override = default;
+
         void load(core::Registries &registries) override;
         void initialize(cli::CLIManager &cliManager) override;
         [[nodiscard]] const std::string &getName() const override;
@@ -29,4 +30,4 @@ namespace primitivePL {
 
 }
 
-#endif //PRIMITIVEPLUGIN_HPP
+#endif //LIGHTSPLUGIN_HPP

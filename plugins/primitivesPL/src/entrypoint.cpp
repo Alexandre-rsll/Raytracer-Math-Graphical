@@ -5,7 +5,7 @@
 ** entrypoint
 */
 
-#include "PrimitivePlugin.hpp"
+#include "PrimitivesPlugin.hpp"
 
 extern "C" {
 
@@ -14,6 +14,6 @@ extern "C" {
     #endif //_WIN32
     core::IPlugin *buildInstance()
     {
-        return new primitivePL::PrimitivePlugin();
+        return new primitivePL::PrimitivesPlugin();
     }
 }

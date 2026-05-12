@@ -8,6 +8,8 @@
 #ifndef RAYTRACER_SCENEPARSER_HPP
     #define RAYTRACER_SCENEPARSER_HPP
 
+    #include "core/Color.hpp"
+    #include "core/ILight.hpp"
     #include "core/ISceneParserRegistries.hpp"
     #include "core/ProgramException.hpp"
     #include "core/Scene.hpp"
@@ -30,11 +32,13 @@ namespace core {
         [[nodiscard]] std::unique_ptr<Scene> buildScene(const libconfig::Setting &config);
 
         [[nodiscard]] std::unique_ptr<IEntity> buildEntity(const libconfig::Setting &config);
+        [[nodiscard]] std::unique_ptr<ILight> buildLight(const libconfig::Setting &config);
 
         [[nodiscard]] static Camera buildCamera(const libconfig::Setting &config, const std::string &key = "");
         [[nodiscard]] static math::Vector3d buildVector3d(const libconfig::Setting &config, bool isComplete, const std::string &key = "");
         [[nodiscard]] static double buildDouble(const libconfig::Setting &config, const std::string &key = "", bool optional = false);
         [[nodiscard]] static const libconfig::Setting &getSetting(const libconfig::Setting &config, const std::string &key);
+        [[nodiscard]] static Color buildColor(const libconfig::Setting &config, const std::string &key);
 
     private:
         const ISceneParserRegistries &_registries;
