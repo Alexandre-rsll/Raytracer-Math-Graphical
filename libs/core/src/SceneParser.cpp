@@ -8,7 +8,7 @@
 #include "core/SceneParser.hpp"
 
 namespace core {
-    std::unique_ptr<Scene> SceneParser::buildScene(const std::string &config)
+    [[nodiscard]] std::unique_ptr<Scene> SceneParser::buildScene(const std::string &config)
     {
         libconfig::Config cfg;
 
@@ -16,7 +16,7 @@ namespace core {
         return buildScene(cfg.getRoot());
     }
 
-    std::unique_ptr<IEntity> SceneParser::buildEntity(const libconfig::Setting &config)
+    [[nodiscard]] std::unique_ptr<IEntity> SceneParser::buildEntity(const libconfig::Setting &config)
     {
         if (!config.exists("name")) {
             throw SceneParserException("Invalid entity without 'name' key");
@@ -35,11 +35,12 @@ namespace core {
         }
     }
 
-    std::unique_ptr<Scene> SceneParser::buildScene(const libconfig::Setting &config)
+    [[nodiscard]] std::unique_ptr<Scene> SceneParser::buildScene(const libconfig::Setting &config)
     {
         auto builder = SceneBuilder();
 
         builder.setCamera(buildCamera(config, "camera"));
+        builder.setAmbient(buildColor(config, "ambient"));
 
         if (!config.exists("entities")) {
             throw SceneParserException("No entities found");
@@ -82,7 +83,7 @@ namespace core {
         return builder.buildUnique();
     }
 
-    std::unique_ptr<ILight> SceneParser::buildLight(const libconfig::Setting &config)
+    [[nodiscard]] std::unique_ptr<ILight> SceneParser::buildLight(const libconfig::Setting &config)
     {
         if (!config.exists("name")) {
             throw SceneParserException("Invalid entity without 'name' key");
@@ -100,6 +101,25 @@ namespace core {
         }
     }
 
+    [[nodiscard]] std::unique_ptr<IMaterial> SceneParser::buildMaterial(const libconfig::Setting &config, const std::string &key)
+    {
+        try {
+            auto &conf = key.empty() ? config : getSetting(config, key);
+
+            if (!conf.exists("name")) {
+                throw SceneParserException("Invalid entity without 'name' key");
+            }
+            const std::string &name = conf.lookup("name");
+
+            if (!_registries.getMaterialFactoryRegistry().haveInRegistry(name)) {
+                throw SceneParserException("Material \"" + name + "\" does not exist");
+            }
+            return _registries.getMaterialFactoryRegistry().get(name).build(*this, conf);
+        } catch (const std::exception &e) {
+            throw SceneParserException("Impossible to parse Material at '" + config.getPath() + (key.empty() ? "" : "." + key) +"'", e);
+        }
+    }
+
     [[nodiscard]] const libconfig::Setting &SceneParser::getSetting(const libconfig::Setting &config, const std::string &key)
     {
         if (!config.exists(key)) {
@@ -108,7 +128,7 @@ namespace core {
         return config.lookup(key);
     }
 
-    double SceneParser::buildDouble(const libconfig::Setting &config, const std::string &key, const bool optional)
+    [[nodiscard]] double SceneParser::buildDouble(const libconfig::Setting &config, const std::string &key, const bool optional)
     {
         try {
             auto &conf = key.empty() ? config : getSetting(config, key);
@@ -144,7 +164,7 @@ namespace core {
         return v;
     }
 
-    Camera SceneParser::buildCamera(const libconfig::Setting &config, const std::string &key)
+    [[nodiscard]] Camera SceneParser::buildCamera(const libconfig::Setting &config, const std::string &key)
     {
         try {
             const libconfig::Setting &conf = key.empty() ? config : getSetting(config, key);
@@ -176,7 +196,7 @@ namespace core {
         }
     }
 
-    Color SceneParser::buildColor(const libconfig::Setting &config, const std::string &key)
+    [[nodiscard]] Color SceneParser::buildColor(const libconfig::Setting &config, const std::string &key)
     {
         Color c;
 

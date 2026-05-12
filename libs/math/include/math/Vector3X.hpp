@@ -9,7 +9,7 @@
     #define VECTOR3X_HPP_
 
     #include <cmath>
-    #include <iosfwd>
+    #include <ostream>
     #include <type_traits>
 
 namespace math {

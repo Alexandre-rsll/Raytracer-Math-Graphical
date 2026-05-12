@@ -44,7 +44,7 @@ namespace primitivesPL {
             (result.hitPoint - _origin) / _radius;
 
         result.setFrontFace(ray, outwardNormal);
-
+        result.materialAccesser = std::ref(*_material);
         return true;
     }
 

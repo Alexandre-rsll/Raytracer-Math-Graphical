@@ -10,7 +10,7 @@
 #include "core/dlib/APluginLibrary.hpp"
 #include "core/CoreEngine.hpp"
 #include "core/renderer/DefaultRenderer.hpp"
-#include "core/ILight.hpp"
+#include "core/MaterialAccesser.hpp"
 
 int main(const int argc, char const *const *argv)
 {

@@ -17,7 +17,8 @@ namespace primitivesPL {
             const math::Vector3d pos = core::SceneParser::buildVector3d(config, true, "position");
             double radius = core::SceneParser::buildDouble(config, "radius");
 
-            return std::make_unique<SphereEntity>(pos.toPoint(), radius);
+            std::unique_ptr<core::IMaterial> ptr = parser.buildMaterial(config, "material");
+            return std::make_unique<SphereEntity>(pos.toPoint(), radius, std::make_unique<core::MaterialAccesser>(std::move(ptr)));
 
         } catch (const std::exception &e) {
             throw SphereEntityFactoryException("Impossible to build sphere at '" + config.getPath() + "'", e);
