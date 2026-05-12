@@ -21,11 +21,6 @@ namespace math {
     {
     }
 
-    MatrixTransformation MatrixTransformation::identity() noexcept
-    {
-        return MatrixTransformation();
-    }
-
     double MatrixTransformation::get(const std::size_t row, const std::size_t col) const noexcept
     {
         return _values[row * 4 + col];
@@ -35,5 +30,16 @@ namespace math {
         const double value) noexcept
     {
         _values[row * 4 + col] = value;
+    }
+
+
+    MatrixTransformation MatrixTransformation::translation(const Vector3d &offset) noexcept
+    {
+        MatrixTransformation matrix;
+
+        matrix.set(0, 3, offset.getX());
+        matrix.set(1, 3, offset.getY());
+        matrix.set(2, 3, offset.getZ());
+        return matrix;
     }
 }
