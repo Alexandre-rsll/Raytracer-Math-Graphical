@@ -78,4 +78,17 @@ namespace math {
         matrix.set(2, 2, c);
         return matrix;
     }
+
+    MatrixTransformation MatrixTransformation::rotationZ(const double radians) noexcept
+    {
+        MatrixTransformation matrix;
+        const double c = std::cos(radians);
+        const double s = std::sin(radians);
+
+        matrix.set(0, 0, c);
+        matrix.set(0, 1, -s);
+        matrix.set(1, 0, s);
+        matrix.set(1, 1, c);
+        return matrix;
+    }
 }

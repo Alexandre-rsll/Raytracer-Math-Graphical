@@ -29,6 +29,7 @@ namespace math {
         [[nodiscard]] static MatrixTransformation scale(const Vector3d &factor) noexcept;
         [[nodiscard]] static MatrixTransformation rotationX(double radians) noexcept;
         [[nodiscard]] static MatrixTransformation rotationY(double radians) noexcept;
+        [[nodiscard]] static MatrixTransformation rotationZ(double radians) noexcept;
 
     private:
         std::array<double, 16> _values;
