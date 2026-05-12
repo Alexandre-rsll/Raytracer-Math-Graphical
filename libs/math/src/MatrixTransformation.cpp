@@ -107,4 +107,15 @@ namespace math {
         }
         return result;
     }
+
+    MatrixTransformation MatrixTransformation::transposed() const noexcept
+    {
+        MatrixTransformation result(std::array<double, 16>{});
+
+        for (std::size_t row = 0; row < 4; row++) {
+            for (std::size_t col = 0; col < 4; col++)
+                result.set(row, col, get(col, row));
+        }
+        return result;
+    }
 }

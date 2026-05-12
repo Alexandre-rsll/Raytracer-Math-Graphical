@@ -32,6 +32,7 @@ namespace math {
         [[nodiscard]] static MatrixTransformation rotationZ(double radians) noexcept;
 
         [[nodiscard]] MatrixTransformation operator*(const MatrixTransformation &other) const noexcept;
+        [[nodiscard]] MatrixTransformation transposed() const noexcept;
 
     private:
         std::array<double, 16> _values;
