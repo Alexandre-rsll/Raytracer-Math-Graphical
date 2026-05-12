@@ -39,6 +39,13 @@ namespace core {
         [[nodiscard]] const LightFactoryRegistry &getLightFactory() const noexcept override { return _lightFactoryRegistry; };
         [[nodiscard]] LightFactoryRegistry &getLightFactory() noexcept  override{ return _lightFactoryRegistry; };
 
+        void clear()
+        {
+            _entityFactoryRegistry.clear();
+            _rendererRegistry.clear();
+            _lightFactoryRegistry.clear();
+        }
+
     private:
         EntityFactoryRegistry _entityFactoryRegistry;
         RendererRegistry _rendererRegistry;

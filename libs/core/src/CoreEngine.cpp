@@ -13,6 +13,7 @@
 namespace core {
     CoreEngine::~CoreEngine()
     {
+        _registries.clear();
         for (const auto &pluginLibrary : _plugins) {
             pluginLibrary->unload();
         }

@@ -56,8 +56,8 @@ namespace core {
 
     private:
         cli::CLIManager _cliManager;
-        Registries _registries;
         std::vector<std::unique_ptr<APluginLibrary>> _plugins;
+        Registries _registries;
         Canva _canva;
         logger::Logger _logger;
         Scene _scene;

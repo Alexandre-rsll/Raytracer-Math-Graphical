@@ -7,8 +7,6 @@
 
 #include "core/Scene.hpp"
 
-#include <iostream>
-
 namespace core {
     bool Scene::hit(const Ray &ray, const math::Interval &interval, RayCollision &result) const noexcept
     {

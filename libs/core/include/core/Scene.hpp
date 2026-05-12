@@ -8,8 +8,9 @@
 #ifndef SCENE_HPP
     #define SCENE_HPP
 
+    #include <memory>
     #include <utility>
-#include <vector>
+    #include <vector>
 
     #include "core/Camera.hpp"
     #include "core/IEntity.hpp"

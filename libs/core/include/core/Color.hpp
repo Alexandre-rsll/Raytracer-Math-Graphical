@@ -10,11 +10,12 @@
 
     #include <algorithm>
     #include <cmath>
+    #include <cstdint>
     #include <ostream>
 
 namespace core {
 
-        class Color {
+    class Color {
     public:
         constexpr Color() noexcept : _r(0.0), _g(0.0), _b(0.0) {}
         constexpr Color(const double r, const double g, const double b) noexcept
