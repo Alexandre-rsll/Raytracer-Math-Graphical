@@ -6,15 +6,25 @@
 */
 
 #ifndef MATRIX_TRANSFORMATION_HPP
-#define MATRIX_TRANSFORMATION_HPP
+    #define MATRIX_TRANSFORMATION_HPP
 
-class MatrixTransformation {
+    #include <array>
+    #include <cmath>
+
+    #include "Point3X.hpp"
+    #include "Vector3X.hpp"
+
+namespace math {
+
+    class MatrixTransformation {
     public:
-        MatrixTransformation();
-        ~MatrixTransformation();
+        MatrixTransformation() noexcept;
+        explicit MatrixTransformation(const std::array<double, 16> &values) noexcept;
+        ~MatrixTransformation() noexcept = default;
 
-    protected:
     private:
-};
+        std::array<double, 16> _values;
+    };
+}
 
 #endif /* !MATRIX_TRANSFORMATION_HPP */
