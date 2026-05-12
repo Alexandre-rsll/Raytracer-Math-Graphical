@@ -91,4 +91,20 @@ namespace math {
         matrix.set(1, 1, c);
         return matrix;
     }
+
+    MatrixTransformation MatrixTransformation::operator*(const MatrixTransformation &other) const noexcept
+    {
+        MatrixTransformation result(std::array<double, 16>{});
+
+        for (std::size_t row = 0; row < 4; row++) {
+            for (std::size_t col = 0; col < 4; col++) {
+                double value = 0.0;
+
+                for (std::size_t i = 0; i < 4; i++)
+                    value += get(row, i) * other.get(i, col);
+                result.set(row, col, value);
+            }
+        }
+        return result;
+    }
 }
