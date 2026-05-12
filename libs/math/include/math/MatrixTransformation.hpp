@@ -30,9 +30,10 @@ namespace math {
         [[nodiscard]] static MatrixTransformation rotationX(double radians) noexcept;
         [[nodiscard]] static MatrixTransformation rotationY(double radians) noexcept;
         [[nodiscard]] static MatrixTransformation rotationZ(double radians) noexcept;
-
         [[nodiscard]] MatrixTransformation operator*(const MatrixTransformation &other) const noexcept;
         [[nodiscard]] MatrixTransformation transposed() const noexcept;
+
+        [[nodiscard]] Vector3d transformVector(const Vector3d &vector) const noexcept;
 
     private:
         std::array<double, 16> _values;

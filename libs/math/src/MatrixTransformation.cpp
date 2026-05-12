@@ -118,4 +118,16 @@ namespace math {
         }
         return result;
     }
+
+    Vector3d MatrixTransformation::transformVector(const Vector3d &vector) const noexcept
+    {
+        const double x = vector.getX();
+        const double y = vector.getY();
+        const double z = vector.getZ();
+
+        return Vector3d(
+            get(0, 0) * x + get(0, 1) * y + get(0, 2) * z,
+            get(1, 0) * x + get(1, 1) * y + get(1, 2) * z,
+            get(2, 0) * x + get(2, 1) * y + get(2, 2) * z);
+    }
 }
