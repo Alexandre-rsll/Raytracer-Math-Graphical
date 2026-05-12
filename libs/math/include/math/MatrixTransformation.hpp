@@ -10,6 +10,7 @@
 
     #include <array>
     #include <cmath>
+    #include <cstddef>
 
     #include "Point3X.hpp"
     #include "Vector3X.hpp"
@@ -35,6 +36,14 @@ namespace math {
 
         [[nodiscard]] Vector3d transformVector(const Vector3d &vector) const noexcept;
         [[nodiscard]] Point3d transformPoint(const Point3d &point) const noexcept;
+
+        template<typename RayType>
+        [[nodiscard]] RayType transformRay(const RayType &ray) const noexcept
+        {
+            return RayType(
+                transformPoint(ray.getOrigin()),
+                transformVector(ray.getDirection()));
+        }
 
     private:
         std::array<double, 16> _values;
