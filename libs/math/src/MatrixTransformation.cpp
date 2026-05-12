@@ -25,4 +25,15 @@ namespace math {
     {
         return MatrixTransformation();
     }
+
+    double MatrixTransformation::get(const std::size_t row, const std::size_t col) const noexcept
+    {
+        return _values[row * 4 + col];
+    }
+
+    void MatrixTransformation::set(const std::size_t row, const std::size_t col,
+        const double value) noexcept
+    {
+        _values[row * 4 + col] = value;
+    }
 }

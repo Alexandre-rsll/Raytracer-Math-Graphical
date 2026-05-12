@@ -22,6 +22,9 @@ namespace math {
         explicit MatrixTransformation(const std::array<double, 16> &values) noexcept;
         ~MatrixTransformation() noexcept = default;
 
+        [[nodiscard]] double get(std::size_t row, std::size_t col) const noexcept;
+        void set(std::size_t row, std::size_t col, double value) noexcept;
+
     private:
         std::array<double, 16> _values;
     };
