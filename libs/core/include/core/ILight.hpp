@@ -13,17 +13,20 @@
 
 namespace core {
 
-
+    struct LightSample {
+        math::Vector3d directionToLight;
+        Color radiance;
+        double distance;
+        double pdf = 1.0;
+    };
 
     class ILight {
     public:
         virtual ~ILight() = default;
 
-        [[nodiscard]] virtual math::Vector3d getLightDirection(const math::Point3d &point) const = 0;
-        [[nodiscard]] virtual double getDistance(const math::Point3d &point) const = 0;
-        [[nodiscard]] virtual Color getIllumination(const math::Point3d &point, const math::Vector3d &normal) const = 0;
+        [[nodiscard]]
+        virtual bool sample(const math::Point3d &point, LightSample &sample) const noexcept = 0;
     };
-
 }
 
 #endif //RAYTRACER_ILIGHT_HPP

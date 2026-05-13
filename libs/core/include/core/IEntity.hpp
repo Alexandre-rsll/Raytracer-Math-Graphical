@@ -17,7 +17,7 @@ namespace core {
     public:
         virtual ~IEntity() = default;
 
-        [[nodiscard]] virtual bool hit(const Ray &ray, const math::Interval &interval, RayCollision &result) const noexcept = 0;
+        [[nodiscard]] virtual bool hit(const Ray &ray, const math::Interval &interval, HitRecord &result) const noexcept = 0;
     };
 }
 

@@ -8,10 +8,10 @@
 #include "core/Scene.hpp"
 
 namespace core {
-    bool Scene::hit(const Ray &ray, const math::Interval &interval, RayCollision &result) const noexcept
+    bool Scene::hit(const Ray &ray, const math::Interval &interval, HitRecord &result) const noexcept
     {
         bool hitAnything = false;
-        RayCollision tmp;
+        HitRecord tmp;
 
         double closest = interval.getMax();
 

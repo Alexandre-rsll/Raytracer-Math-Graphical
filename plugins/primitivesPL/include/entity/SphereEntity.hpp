@@ -9,20 +9,23 @@
     #define SPHEREENTITY_HPP
 
     #include "core/IEntity.hpp"
+    #include "core/MaterialAccesser.hpp"
 
 namespace primitivesPL {
 
     class SphereEntity : public core::IEntity {
     public:
-        explicit SphereEntity(const math::Point3d &origin, const double radius, std::unique_ptr<core::MaterialAccesser> material) noexcept : _origin(origin), _radius(radius), _material(std::move(material)) {};
+        explicit SphereEntity(const math::Point3d &origin, const double radius, std::unique_ptr<core::MaterialAccesser> material) noexcept : _origin(origin), _radius(radius), _material(std::move(material)), _materialPtr(_material->ptr()) {};
+
         ~SphereEntity() override = default;
 
-        bool hit(const core::Ray &ray, const math::Interval &rayT, core::RayCollision &result) const noexcept override;
+        bool hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept override;
 
     private:
         math::Point3d _origin;
         double _radius;
         std::unique_ptr<core::MaterialAccesser> _material;
+        const core::IMaterial *_materialPtr;
     };
 
 }

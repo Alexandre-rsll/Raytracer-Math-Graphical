@@ -45,7 +45,7 @@ namespace core {
 
         void clear()
         {
-            std::memset(grid, 0, _width * _height * 4);
+            std::memset(grid, 255, _width * _height * 4);
         }
 
         [[nodiscard]] Color getPixel(const std::uint16_t x, const std::uint16_t y) const

@@ -8,6 +8,7 @@
 #include "MaterialsPlugin.hpp"
 
 #include "factory/FlatColorMaterialFactory.hpp"
+#include "factory/MirrorMaterialFactory.hpp"
 
 namespace materialsPL {
     const std::string &MaterialsPlugin::getName() const
@@ -20,6 +21,7 @@ namespace materialsPL {
     void MaterialsPlugin::load(core::Registries &registries)
     {
         registries.getMaterialFactoryRegistry().addToRegistry("flat_color", std::make_unique<FlatColorMaterialFactory>());
+        registries.getMaterialFactoryRegistry().addToRegistry("mirror", std::make_unique<MirrorMaterialFactory>());
     }
 
     void MaterialsPlugin::start(core::IEngineAPI &api) {}

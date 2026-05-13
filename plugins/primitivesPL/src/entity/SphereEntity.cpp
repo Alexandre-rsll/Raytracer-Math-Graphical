@@ -14,7 +14,7 @@ namespace primitivesPL {
     bool SphereEntity::hit(
         const core::Ray &ray,
         const math::Interval &rayT,
-        core::RayCollision &result) const noexcept
+        core::HitRecord &result) const noexcept
     {
         const math::Point3d origin = ray.getOrigin();
         const math::Vector3d dir = ray.getDirection();
@@ -38,13 +38,13 @@ namespace primitivesPL {
         }
 
         result.t = t;
-        result.hitPoint = origin + dir * t;
+        result.point = origin + dir * t;
 
         const math::Vector3d outwardNormal =
-            (result.hitPoint - _origin) / _radius;
+            (result.point - _origin) / _radius;
 
         result.setFrontFace(ray, outwardNormal);
-        result.materialAccesser = std::ref(*_material);
+        result.material = _materialPtr;
         return true;
     }
 

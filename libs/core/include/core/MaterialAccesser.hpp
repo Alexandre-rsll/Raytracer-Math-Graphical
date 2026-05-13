@@ -32,6 +32,17 @@ namespace core {
             throw ProgramException("No material set");
         }
 
+        [[nodiscard]] const IMaterial *ptr() const
+        {
+            if (_ownedMaterial.has_value()) {
+                return _ownedMaterial.value().get();
+            }
+            if (_materialRef.has_value()) {
+                return _materialRef.value().get().get();
+            }
+            return nullptr;
+        }
+
         void set(std::unique_ptr<IMaterial> material)
         {
             _ownedMaterial = std::move(material);
