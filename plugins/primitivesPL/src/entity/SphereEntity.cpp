@@ -48,4 +48,11 @@ namespace primitivesPL {
         return true;
     }
 
+    math::AABB SphereEntity::getAABB() const noexcept
+    {
+        return math::AABB {
+            .min = _origin - _radius,
+            .max = _origin + _radius
+        };
+    }
 }
