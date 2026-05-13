@@ -21,6 +21,10 @@ namespace primitivesPL {
 
         bool hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept override;
 
+        [[nodiscard]]
+        math::AABB getAABB() const noexcept override;
+
+
     private:
         math::Point3d _origin;
         double _radius;

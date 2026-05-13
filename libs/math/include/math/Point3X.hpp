@@ -51,12 +51,30 @@ namespace math {
             };
         }
 
+        [[nodiscard]] constexpr Point3X operator+(const T t) const noexcept
+        {
+            return {
+                _x + t,
+                _y + t,
+                _z + t
+            };
+        }
+
         [[nodiscard]] constexpr Point3X operator-(const Vector3X<T> &vector) const noexcept
         {
             return {
                 _x - vector.getX(),
                 _y - vector.getY(),
                 _z - vector.getZ()
+            };
+        }
+
+        [[nodiscard]] constexpr Point3X operator-(const T t) const noexcept
+        {
+            return {
+                _x - t,
+                _y - t,
+                _z - t
             };
         }
 
