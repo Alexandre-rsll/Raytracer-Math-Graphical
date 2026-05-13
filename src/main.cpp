@@ -63,6 +63,7 @@ int main(const int argc, char const *const *argv)
         scene = core.getSceneParser().buildScene(scenePath);
     } catch (const std::exception &e) {
         std::cerr << "Error while building scene: " << e.what() << std::endl;
+        return 84;
     }
 
     std::future<void> future;

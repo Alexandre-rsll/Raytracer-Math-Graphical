@@ -6,6 +6,9 @@
 */
 
 #include "core/Camera.hpp"
+
+#include <iostream>
+
 #include "math/MathUtil.hpp"
 
 namespace core {
@@ -44,7 +47,6 @@ namespace core {
     {
         const math::Point3d target =
             _screenOrigin + _bottomVec * u + _leftVec * v;
-
         return Ray(_origin, math::Vector3dUtil::normalized(target - _origin));
     }
 }

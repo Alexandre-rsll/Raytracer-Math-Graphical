@@ -8,7 +8,7 @@
 #include <filesystem>
 
 #include "core/CoreEngine.hpp"
-#include "../include/core/dlib/PluginLibraryFactory.hpp"
+#include "core/dlib/PluginLibraryFactory.hpp"
 
 namespace core {
     CoreEngine::~CoreEngine()
