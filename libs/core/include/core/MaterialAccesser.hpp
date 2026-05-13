@@ -8,6 +8,9 @@
 #ifndef RAYTRACER_MATERIALACCESSER_HPP
     #define RAYTRACER_MATERIALACCESSER_HPP
 
+    #include <memory>
+    #include <optional>
+
     #include "core/IMaterial.hpp"
     #include "core/ProgramException.hpp"
 
