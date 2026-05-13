@@ -20,7 +20,7 @@ namespace core {
         explicit UnixPluginLibraryException(const std::string &msg, const std::exception &reason) : PluginLibraryException(msg, reason) {}
     };
 
-    class UnixPluginLibrary : APluginLibrary {
+    class UnixPluginLibrary : public APluginLibrary {
     public:
         explicit UnixPluginLibrary() : _handler(nullptr) {}
 
