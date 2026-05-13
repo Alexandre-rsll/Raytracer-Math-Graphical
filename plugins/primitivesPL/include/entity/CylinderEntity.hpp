@@ -1,0 +1,40 @@
+/*
+** EPITECH PROJECT, 2026
+** raytracer
+** File description:
+** CylinderEntity
+*/
+
+#ifndef CYLINDERENTITY_HPP
+    #define CYLINDERENTITY_HPP
+
+    #include "core/IEntity.hpp"
+    #include "core/MaterialAccesser.hpp"
+
+namespace primitivesPL {
+
+    class CylinderEntity : public core::IEntity {
+    public:
+        explicit CylinderEntity(
+            const math::Point3d &center,
+            double radius,
+            std::unique_ptr<core::MaterialAccesser> material) noexcept
+            : _center(center), _radius(radius),
+              _material(std::move(material)),
+              _materialPtr(_material->ptr()) {}
+
+        ~CylinderEntity() override = default;
+
+        bool hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept override;
+        math::AABB getAABB() const noexcept override;
+
+    private:
+        math::Point3d _center;
+        double _radius;
+        std::unique_ptr<core::MaterialAccesser> _material;
+        const core::IMaterial *_materialPtr;
+    };
+
+}
+
+#endif //CYLINDERENTITY_HPP
