@@ -10,25 +10,28 @@
 #include "math/MathUtil.hpp"
 
 namespace lightsPL {
-    math::Vector3d GlobalLight::getLightDirection(const math::Point3d &point) const
+
+    GlobalLight::GlobalLight(
+        const math::Vector3d &direction,
+        const core::Color &color
+    )
+        : _directionToLight(math::Vector3dUtil::normalized(direction)),
+          _radiance(color)
+    {}
+
+    bool GlobalLight::sample(
+        const math::Point3d &point,
+        core::LightSample &sample
+    ) const noexcept
     {
-        (void) point;
-        return _direction;
+        (void)point;
+
+        sample.directionToLight = _directionToLight;
+        sample.radiance = _radiance;
+        sample.distance = math::INFINITE;
+        sample.pdf = 1.0;
+
+        return true;
     }
 
-    core::Color GlobalLight::getIllumination(const math::Point3d &point, const math::Vector3d &normal) const
-    {
-        const math::Vector3d norm = math::Vector3dUtil::normalized(normal);
-        const double dot = norm.dot(_direction);
-
-        if (dot < 0) {
-            return core::Color{0, 0, 0};
-        }
-        return _color * dot;
-    }
-
-    double GlobalLight::getDistance(const math::Point3d &point) const
-    {
-        return math::INFINITE;
-    }
 }

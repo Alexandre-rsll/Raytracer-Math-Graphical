@@ -145,19 +145,38 @@ namespace math {
         ~Vector3dUtil() = default;
 
 
-        [[nodiscard]] static constexpr double length(const Vector3d &vec) noexcept
+        [[nodiscard]]
+        static constexpr double length(const Vector3d &vec) noexcept
         {
             return std::sqrt(lengthSquared(vec));
         }
 
-        [[nodiscard]] static constexpr double lengthSquared(const Vector3d &vec) noexcept
+        [[nodiscard]]
+        static constexpr double lengthSquared(const Vector3d &vec) noexcept
         {
             return vec.getX() * vec.getX() + vec.getY() * vec.getY() + vec.getZ() * vec.getZ();
         }
 
-        [[nodiscard]] constexpr static Vector3d normalized(const Vector3d &vec) noexcept
+        [[nodiscard]]
+        constexpr static Vector3d normalized(const Vector3d &vec) noexcept
         {
-            return vec / length(vec);
+
+            const double len = length(vec);
+
+            if (len <= 1e-8)
+                return {0, 0, 0};
+
+            return vec / len;
+        }
+
+        [[nodiscard]]
+        constexpr static bool isNearZero(const Vector3d &v) noexcept
+        {
+            constexpr double eps = 1e-8;
+
+            return std::fabs(v.getX()) < eps
+                && std::fabs(v.getY()) < eps
+                && std::fabs(v.getZ()) < eps;
         }
     };
 

@@ -38,7 +38,7 @@ namespace core {
         [[nodiscard]] const std::vector<std::unique_ptr<ILight>> &getLights() const { return _lights; }
         [[nodiscard]] Color getAmbient() const { return _ambient; }
 
-        [[nodiscard]] bool hit(const Ray &ray, const math::Interval &interval, RayCollision &result) const noexcept;
+        [[nodiscard]] bool hit(const Ray &ray, const math::Interval &interval, HitRecord &result) const noexcept;
 
     private:
         Camera _camera;
@@ -72,7 +72,6 @@ namespace core {
 
         SceneBuilder &setAmbient(Color ambient)
         {
-            ambient.clamp();
             _ambient = ambient;
             return *this;
         }
