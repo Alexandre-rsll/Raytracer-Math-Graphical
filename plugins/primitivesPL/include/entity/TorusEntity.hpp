@@ -8,6 +8,8 @@
 #ifndef TORUSENTITY_HPP
     #define TORUSENTITY_HPP
 
+    #include <memory>
+
     #include "core/IEntity.hpp"
     #include "core/MaterialAccesser.hpp"
 
