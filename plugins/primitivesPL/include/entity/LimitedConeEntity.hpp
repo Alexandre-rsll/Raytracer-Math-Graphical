@@ -8,6 +8,8 @@
 #ifndef LIMITEDCONEENTITY_HPP
     #define LIMITEDCONEENTITY_HPP
 
+    #include <memory>
+
     #include "core/IEntity.hpp"
     #include "core/MaterialAccesser.hpp"
 
