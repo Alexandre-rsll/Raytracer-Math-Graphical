@@ -8,6 +8,8 @@
 #ifndef TRIANGLEENTITY_HPP
     #define TRIANGLEENTITY_HPP
 
+    #include <memory>
+
     #include "core/IEntity.hpp"
     #include "core/MaterialAccesser.hpp"
 
