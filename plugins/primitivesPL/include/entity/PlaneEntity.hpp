@@ -12,6 +12,7 @@
 
     #include "core/IEntity.hpp"
     #include "core/MaterialAccesser.hpp"
+    #include "math/MatrixTransformation.hpp"
 
 namespace primitivesPL {
 
@@ -20,7 +21,8 @@ namespace primitivesPL {
         explicit PlaneEntity(
             const math::Vector3d &normal,
             const math::Point3d &point,
-            std::unique_ptr<core::MaterialAccesser> material) noexcept
+            std::unique_ptr<core::MaterialAccesser> material,
+            math::MatrixTransformation trans) noexcept
             : _normal(math::Vector3dUtil::normalized(normal)),
               _d(_normal.dot(point.toVector())),
               _material(std::move(material)),

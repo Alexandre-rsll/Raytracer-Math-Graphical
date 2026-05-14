@@ -12,6 +12,7 @@
 
     #include "core/IEntity.hpp"
     #include "core/MaterialAccesser.hpp"
+    #include "math/MatrixTransformation.hpp"
 
 namespace primitivesPL {
 
@@ -21,7 +22,8 @@ namespace primitivesPL {
             const math::Point3d &baseCenter,
             double radius,
             double height,
-            std::unique_ptr<core::MaterialAccesser> material) noexcept
+            std::unique_ptr<core::MaterialAccesser> material,
+            math::MatrixTransformation trans) noexcept
             : _baseCenter(baseCenter), _radius(radius), _height(height),
               _material(std::move(material)),
               _materialPtr(_material->ptr()) {}
