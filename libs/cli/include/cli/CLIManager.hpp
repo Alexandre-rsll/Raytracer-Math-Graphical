@@ -44,9 +44,11 @@ namespace cli {
         ~CLIManager() = default;
 
         void registerConfigOption(const CLIOption &configOption);
-        void parse(const std::vector<std::string> &params);
+        [[nodiscard]]
+        bool parse(const std::vector<std::string> &params);
         bool hasConfig(const std::string &key) const;
         const CLIOptionConfig &getConfig(const std::string &key) const;
+        void printHelp(std::ostream &stream) const noexcept;
 
     private:
         std::vector<CLIOption> _options;

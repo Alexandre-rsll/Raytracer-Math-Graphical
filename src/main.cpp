@@ -17,6 +17,7 @@ static void registerCLIOptions(cli::CLIManager &manager)
     manager.registerConfigOption(cli::CLIOptionBuilder()
         .setKey("scene")
         .setReducedKey("s")
+        .setDescription("Configure the path of the scene to render")
         .setIsOptional(false)
         .setHasValue(true)
         .build()
@@ -25,6 +26,7 @@ static void registerCLIOptions(cli::CLIManager &manager)
     manager.registerConfigOption(cli::CLIOptionBuilder()
         .setKey("renderer")
         .setReducedKey("e")
+        .setDescription("Configure the name of the renderer to use")
         .setIsOptional(true)
         .setHasValue(true)
         .setDefaultValue("default")
@@ -33,6 +35,7 @@ static void registerCLIOptions(cli::CLIManager &manager)
 
     manager.registerConfigOption(cli::CLIOptionBuilder()
         .setKey("spp")
+        .setDescription("Precise the number of samples per pixels")
         .setIsOptional(true)
         .setHasValue(true)
         .setDefaultValue("128")
@@ -41,6 +44,7 @@ static void registerCLIOptions(cli::CLIManager &manager)
 
     manager.registerConfigOption(cli::CLIOptionBuilder()
         .setKey("max-depth")
+        .setDescription("Precise max ray depth")
         .setReducedKey("md")
         .setIsOptional(true)
         .setHasValue(true)
@@ -64,7 +68,9 @@ int main(const int argc, char const *const *argv)
 
     core.loadPlugins("plugins");
     try {
-        core.initialize(params);
+        if (!core.initialize(params)) {
+            return 0;
+        }
     } catch (const cli::CLIManagerException &e) {
         std::cerr << "Bad usage: " << e.what() << std::endl;
         return 84;

@@ -29,6 +29,7 @@ namespace SfmlPL {
             cliManager.registerConfigOption(cli::CLIOptionBuilder()
                 .setKey("gui")
                 .setReducedKey("g")
+                .setDescription("Enable the SFML GUI")
                 .setIsOptional(true)
                 .setHasValue(false)
                 .build()

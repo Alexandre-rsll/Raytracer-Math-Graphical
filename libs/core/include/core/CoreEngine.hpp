@@ -30,7 +30,8 @@ namespace core {
         explicit CoreEngine() : _canva(1920, 1080), _sceneParser(_registries) {};
         ~CoreEngine() override;
 
-        void initialize(const std::vector<std::string> &params);
+        [[nodiscard]]
+        bool initialize(const std::vector<std::string> &params);
         void loadPlugins(const std::string &folderPath);
         void startPlugins();
         bool arePluginsFinished() const;

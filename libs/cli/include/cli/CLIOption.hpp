@@ -18,6 +18,7 @@ namespace cli {
         ~CLIOption() = default;
 
         std::string key;
+        std::string description = "No description";
         std::optional<std::string> reducedKey;
         bool hasValue = false;
         bool isOptional = false;
@@ -57,6 +58,12 @@ namespace cli {
         CLIOptionBuilder &setDefaultValue(const std::optional<std::string> &defaultValue)
         {
             _config.defaultValue = defaultValue;
+            return *this;
+        }
+
+        CLIOptionBuilder &setDescription(const std::string &description)
+        {
+            _config.description = description;
             return *this;
         }
 

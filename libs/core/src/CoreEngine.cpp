@@ -19,7 +19,7 @@ namespace core {
         }
     }
 
-    void CoreEngine::initialize(const std::vector<std::string> &params)
+    bool CoreEngine::initialize(const std::vector<std::string> &params)
     {
         for (const auto &pluginLibrary : _plugins) {
             IPlugin &plugin = pluginLibrary->getInstance();
@@ -32,7 +32,7 @@ namespace core {
                 _logger.error() << "Impossible to initialize the '" << plugin.getName() << "' plugin because : " << e.what() << std::endl;
             }
         }
-        _cliManager.parse(params);
+        return _cliManager.parse(params);
     }
 
     void CoreEngine::loadPlugins(const std::string &folderPath)
