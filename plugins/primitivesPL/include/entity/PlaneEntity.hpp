@@ -8,6 +8,8 @@
 #ifndef PLANEENTITY_HPP
     #define PLANEENTITY_HPP
 
+    #include <memory>
+
     #include "core/IEntity.hpp"
     #include "core/MaterialAccesser.hpp"
 
