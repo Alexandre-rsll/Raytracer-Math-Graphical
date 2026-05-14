@@ -14,6 +14,7 @@
     #include "core/ProgramException.hpp"
     #include "core/Scene.hpp"
     #include "logger/Logger.hpp"
+    #include "math/MatrixTransformation.hpp"
 
 namespace core {
 
@@ -36,6 +37,7 @@ namespace core {
         [[nodiscard]] std::unique_ptr<IMaterial> buildMaterial(const libconfig::Setting &config, const std::string &key = "");
 
         [[nodiscard]] static Camera buildCamera(const libconfig::Setting &config, const std::string &key = "");
+        [[nodiscard]] static math::MatrixTransformation buildMatrixTransformation(const libconfig::Setting &config, const std::string &key = "");
         [[nodiscard]] static math::Vector3d buildVector3d(const libconfig::Setting &config, bool isComplete, const std::string &key = "");
         [[nodiscard]] static double buildDouble(const libconfig::Setting &config, const std::string &key = "", bool optional = false);
         [[nodiscard]] static const libconfig::Setting &getSetting(const libconfig::Setting &config, const std::string &key);
