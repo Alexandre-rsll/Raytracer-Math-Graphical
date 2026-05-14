@@ -8,6 +8,8 @@
 #ifndef LIMITEDCYLINDERENTITY_HPP
     #define LIMITEDCYLINDERENTITY_HPP
 
+    #include <memory>
+
     #include "core/IEntity.hpp"
     #include "core/MaterialAccesser.hpp"
 
