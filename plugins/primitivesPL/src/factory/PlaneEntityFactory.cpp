@@ -1,0 +1,27 @@
+/*
+** EPITECH PROJECT, 2026
+** raytracer
+** File description:
+** PlaneEntityFactory
+*/
+
+#include "factory/PlaneEntityFactory.hpp"
+#include "entity/PlaneEntity.hpp"
+
+namespace primitivesPL {
+    std::unique_ptr<core::IEntity> PlaneEntityFactory::build(
+        core::SceneParser &parser,
+        const libconfig::Setting &config) const
+    {
+        try {
+            const math::Vector3d normal = core::SceneParser::buildVector3d(config, true, "normal");
+            const math::Vector3d point = core::SceneParser::buildVector3d(config, true, "point");
+
+            std::unique_ptr<core::IMaterial> ptr = parser.buildMaterial(config, "material");
+            return std::make_unique<PlaneEntity>(normal, point.toPoint(), std::make_unique<core::MaterialAccesser>(std::move(ptr)));
+
+        } catch (const std::exception &e) {
+            throw PlaneEntityFactoryException("Impossible to build plane at '" + config.getPath() + "'", e);
+        }
+    }
+}
