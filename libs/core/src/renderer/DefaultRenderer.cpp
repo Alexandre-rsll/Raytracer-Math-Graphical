@@ -27,7 +27,7 @@ namespace core {
         HitRecord hit;
 
         if (!scene.hit(ray, math::Interval(0.0001, math::INFINITE), hit))
-            return Color{0.1, 0.1, 0.1}; //TODO REPLACE BY THE SCENE BG
+            return Color{0.3, 0.3, 0.3}; //TODO REPLACE BY THE SCENE BG
 
         const IMaterial *material = hit.material;
 
@@ -39,10 +39,12 @@ namespace core {
             .hit = hit
         };
 
-        Color emitted = material->emitted(hit);
+        const Color emitted = material->emitted(hit);
 
-        Color ambientLighting =
-            material->evaluate(ctx, hit.normal) * scene.getAmbient() * math::PI;
+        const Color ambientLighting =
+            material->evaluate(ctx, hit.normal)
+            * scene.getAmbient()
+            * math::PI;
 
         Color directLighting{0.0, 0.0, 0.0};
 
@@ -68,9 +70,15 @@ namespace core {
                 continue;
             }
 
+            const double cosTheta = std::max(
+                0.0,
+                hit.normal.dot(lightSample.directionToLight)
+            );
+
             directLighting +=
                 material->evaluate(ctx, lightSample.directionToLight)
-                * lightSample.radiance;
+                * lightSample.radiance
+                * cosTheta;
         }
 
         MaterialSample sample;
@@ -78,9 +86,23 @@ namespace core {
         if (!material->scatter(ctx, sample) || !sample.scattered)
             return emitted + ambientLighting + directLighting;
 
-        Color bounced = _traceRay(scene, sample.scatteredRay, depth - 1);
+        Color bounced = _traceRay(
+            scene,
+            sample.scatteredRay,
+            depth - 1
+        );
 
-        double cosTheta = std::max(
+        if (sample.isSpecular) {
+            return emitted
+                + ambientLighting
+                + directLighting
+                + sample.attenuation * bounced;
+        }
+
+        if (sample.pdf <= 0.0)
+            return emitted + ambientLighting + directLighting;
+
+        const double cosTheta = std::max(
             0.0,
             hit.normal.dot(sample.scatteredRay.getDirection())
         );
@@ -90,7 +112,6 @@ namespace core {
             * bounced
             * cosTheta
             / sample.pdf;
-
 
         return emitted
             + ambientLighting

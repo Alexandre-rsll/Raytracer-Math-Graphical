@@ -27,7 +27,7 @@ namespace core {
 
     class CoreEngine : public IEngineAPI {
     public:
-        explicit CoreEngine() : _canva(1920, 1080), _sceneParser(_registries) {};
+        explicit CoreEngine() : _canva(1080, 720), _sceneParser(_registries) {};
         ~CoreEngine() override;
 
         [[nodiscard]]

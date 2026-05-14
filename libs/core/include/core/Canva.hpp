@@ -32,11 +32,12 @@ namespace core {
         Canva(Canva &&other) = delete;
         Canva &operator=(Canva &&other) = delete;
 
-        void pushPixel(const std::uint16_t x, const std::uint16_t y, const Color &color)
+        void pushPixel(const std::uint16_t x, const std::uint16_t y, Color color)
         {
             if (x > _width || y > _height) {
                 return;
             }
+            color.clamp();
             grid[(x + y * _width) * 4] = color.ir();
             grid[(x + y * _width) * 4 + 1] = color.ig();
             grid[(x + y * _width) * 4 + 2] = color.ib();
@@ -86,7 +87,12 @@ namespace core {
                 const Color c = canva.getPixel(x, y);
                 os << static_cast<short>(c.ir()) << ' '
                    << static_cast<short>(c.ig()) << ' '
-                   << static_cast<short>(c.ib()) << std::endl;
+                   << static_cast<short>(c.ib());
+                if (y - 1 == height && x - 1 == width) {
+                    os << std::endl;
+                } else {
+                    os << ' ';
+                }
             }
         }
         return os;
