@@ -164,6 +164,39 @@ namespace core {
         return v;
     }
 
+    [[nodiscard]] math::MatrixTransformation SceneParser::buildMatrixTransformation(const libconfig::Setting &config, const std::string &key)
+    {
+        math::MatrixTransformation transformation;
+
+        if (!config.exists(key))
+            return transformation;
+        auto &conf = key.empty() ? config : getSetting(config, key);
+
+        try {
+            math::MatrixTransformation matrixT;
+            if (conf.exists("translation")) {
+                const math::Vector3d translation = buildVector3d(conf, true, "translation");
+                matrixT = math::MatrixTransformation::translation(translation);
+            }
+            math::MatrixTransformation matrixR;
+            if (conf.exists("rotation")) {
+                const math::Vector3d rotation = buildVector3d(conf, true, "rotation");
+                matrixR = math::MatrixTransformation::rotationX(rotation.getX());
+                matrixR = matrixR * math::MatrixTransformation::rotationY(rotation.getY());
+                matrixR = matrixR * math::MatrixTransformation::rotationZ(rotation.getZ());
+            }
+            math::MatrixTransformation matrixS;
+            if (conf.exists("scale")) {
+                const math::Vector3d scale = buildVector3d(conf, true, "scale");
+                matrixS = math::MatrixTransformation::scale(scale);
+            }
+            transformation = matrixT * matrixR * matrixS;
+        } catch (const std::exception &e) {
+            throw SceneParserException("Impossible to create Matrix Transformation at '" + conf.getPath() + "'", e);
+        }
+        return transformation;
+    }
+
     [[nodiscard]] Camera SceneParser::buildCamera(const libconfig::Setting &config, const std::string &key)
     {
         try {
