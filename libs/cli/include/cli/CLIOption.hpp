@@ -60,6 +60,7 @@ namespace cli {
             return *this;
         }
 
+        [[nodiscard]]
         CLIOption build()
         {
             return _config;

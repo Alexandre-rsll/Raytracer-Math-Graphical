@@ -8,6 +8,11 @@
 #include "cli/CLIManager.hpp"
 
 namespace cli {
+    CLIManager::CLIManager() : _logger(logger::classicOut)
+    {
+
+    }
+
     const CLIOptionConfig &CLIManager::getConfig(const std::string &key) const
     {
         return _results.at(key);

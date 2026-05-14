@@ -40,7 +40,7 @@ namespace cli {
 
     class CLIManager {
     public:
-        explicit CLIManager() : _logger(logger::classicOut) {};
+        explicit CLIManager();
         ~CLIManager() = default;
 
         void registerConfigOption(const CLIOption &configOption);

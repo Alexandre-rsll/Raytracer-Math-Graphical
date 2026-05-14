@@ -28,7 +28,8 @@ namespace core {
         void load(const std::string &path);
         void unload();
 
-        [[nodiscard]] IPlugin &getInstance();
+        [[nodiscard]]
+        IPlugin &getInstance();
 
         APluginLibrary(const APluginLibrary &) = delete;
         APluginLibrary &operator=(const APluginLibrary &) = delete;
