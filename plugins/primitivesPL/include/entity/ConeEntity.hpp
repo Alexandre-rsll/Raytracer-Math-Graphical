@@ -24,7 +24,7 @@ namespace primitivesPL {
 
         ~ConeEntity() override = default;
 
-        bool hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept override;
+        [[nodiscard]] bool hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept override;
         [[nodiscard]] math::AABB getAABB() const noexcept override;
 
     private:
