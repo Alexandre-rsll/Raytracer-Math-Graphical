@@ -23,7 +23,7 @@ namespace cli {
         return _results.contains(key);
     }
 
-    void CLIManager::parse(const std::vector<std::string> &params)
+    bool CLIManager::parse(const std::vector<std::string> &params)
     {
         std::unordered_map<std::string, const CLIOption *> optionByKey;
 
@@ -38,6 +38,11 @@ namespace cli {
 
         for (std::size_t i = 0; i < params.size(); ++i) {
             const std::string &param = params[i];
+
+            if (param == "--help" || param == "-h") {
+                printHelp(std::cout);
+                return false;
+            }
 
             if (!optionByKey.contains(param))
                 throw CLIManagerException("Unknown CLI option: " + param);
@@ -73,6 +78,19 @@ namespace cli {
                 false,
                 option.defaultValue
             );
+        }
+        return true;
+    }
+
+    void CLIManager::printHelp(std::ostream &stream) const noexcept
+    {
+        stream << "Program help:" << std::endl;
+        for (auto &option : _options) {
+            stream << " --" << option.key;
+            if (option.reducedKey.has_value()) {
+                stream << ", -" << option.reducedKey.value();
+            }
+            stream << " : " << option.description << "." << std::endl;
         }
     }
 
