@@ -5,7 +5,7 @@
 ** Matrix transoformation file
 */
 
-#include "MatrixTransformation.hpp"
+#include "math/MatrixTransformation.hpp"
 
 namespace math {
     MatrixTransformation::MatrixTransformation() noexcept : _values{}
