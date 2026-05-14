@@ -19,6 +19,7 @@ namespace primitivesPL {
 
         ~SphereEntity() override = default;
 
+        [[nodiscard]]
         bool hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept override;
 
         [[nodiscard]]
