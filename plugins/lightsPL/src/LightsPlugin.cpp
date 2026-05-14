@@ -8,7 +8,7 @@
 #include "LightsPlugin.hpp"
 
 #include "factory/GlobalLightFactory.hpp"
-#include "lights/GlobalLight.hpp"
+#include "factory/PointLightFactory.hpp"
 
 namespace lightsPL {
     void LightsPlugin::initialize(cli::CLIManager &cliManager) {}
@@ -32,5 +32,6 @@ namespace lightsPL {
     void LightsPlugin::load(core::Registries &registries)
     {
         registries.getLightFactory().addToRegistry("global", std::make_unique<GlobalLightFactory>());
+        registries.getLightFactory().addToRegistry("point", std::make_unique<PointLightFactory>());
     }
 }
