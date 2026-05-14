@@ -8,6 +8,8 @@
 #ifndef SPHEREENTITY_HPP
     #define SPHEREENTITY_HPP
 
+    #include <memory>
+
     #include "core/IEntity.hpp"
     #include "core/MaterialAccesser.hpp"
 
