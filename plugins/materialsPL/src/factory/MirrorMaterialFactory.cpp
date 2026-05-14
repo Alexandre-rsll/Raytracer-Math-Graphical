@@ -18,7 +18,7 @@ namespace materialsPL {
             core::Color reflectance = core::SceneParser::buildColor(config, "reflectance");
             return std::make_unique<MirrorMaterial>(reflectance);
         } catch (const std::exception &e) {
-            throw MirrorMaterialFactoryException("Impossible to build FlatColor", e);
+            throw MirrorMaterialFactoryException("Impossible to build Mirror", e);
         }
     }
 }
