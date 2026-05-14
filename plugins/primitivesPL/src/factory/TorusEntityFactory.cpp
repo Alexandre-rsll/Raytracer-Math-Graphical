@@ -22,7 +22,7 @@ namespace primitivesPL {
             return std::make_unique<TorusEntity>(center.toPoint(), majorR, minorR, std::make_unique<core::MaterialAccesser>(std::move(ptr)));
 
         } catch (const std::exception &e) {
-            throw TorusEntityFactoryException("Impossible to build limited cylinder at '" + config.getPath() + "'", e);
+            throw TorusEntityFactoryException("Impossible to build torus at '" + config.getPath() + "'", e);
         }
     }
 }
