@@ -12,13 +12,9 @@
 #include "core/renderer/DefaultRenderer.hpp"
 #include "core/MaterialAccesser.hpp"
 
-int main(const int argc, char const *const *argv)
+static void registerCLIOptions(cli::CLIManager &manager)
 {
-    core::CoreEngine core;
-    std::vector<std::string> params;
-
-    core.getCLIManager().registerConfigOption(
-        cli::CLIOptionBuilder()
+    manager.registerConfigOption(cli::CLIOptionBuilder()
         .setKey("scene")
         .setReducedKey("s")
         .setIsOptional(false)
@@ -26,17 +22,40 @@ int main(const int argc, char const *const *argv)
         .build()
     );
 
-    core.getCLIManager().registerConfigOption(
-    cli::CLIOptionBuilder()
-    .setKey("renderer")
-    .setReducedKey("e")
-    .setIsOptional(true)
-    .setHasValue(true)
-    .setDefaultValue("default")
-    .build()
+    manager.registerConfigOption(cli::CLIOptionBuilder()
+        .setKey("renderer")
+        .setReducedKey("e")
+        .setIsOptional(true)
+        .setHasValue(true)
+        .setDefaultValue("default")
+        .build()
     );
 
-    core.getRegistries().getRendererRegistry().addToRegistry("default", std::make_unique<core::DefaultRenderer>());
+    manager.registerConfigOption(cli::CLIOptionBuilder()
+        .setKey("spp")
+        .setIsOptional(true)
+        .setHasValue(true)
+        .setDefaultValue("128")
+        .build()
+    );
+
+    manager.registerConfigOption(cli::CLIOptionBuilder()
+        .setKey("max-depth")
+        .setReducedKey("md")
+        .setIsOptional(true)
+        .setHasValue(true)
+        .setDefaultValue("8")
+        .build()
+    );
+}
+
+int main(const int argc, char const *const *argv)
+{
+    core::CoreEngine core;
+    std::vector<std::string> params;
+
+    registerCLIOptions(core.getCLIManager());
+    core.getRegistries().getRendererRegistry().addToRegistry("default", std::make_unique<core::DefaultRenderer>(core.getCLIManager()));
 
     params.emplace_back("--scene");
     for (std::uint32_t i = 1; i < argc; i++) {

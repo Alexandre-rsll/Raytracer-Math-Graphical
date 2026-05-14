@@ -13,8 +13,9 @@
 #include "core/helper/VectorHelper.hpp"
 
 namespace core {
+    DefaultRenderer::DefaultRenderer(const cli::CLIManager &cliManager) : _cliManager(cliManager) {}
 
-    static Color traceRay(
+    Color DefaultRenderer::_traceRay(
         const Scene &scene,
         const Ray &ray,
         int depth
@@ -77,7 +78,7 @@ namespace core {
         if (!material->scatter(ctx, sample) || !sample.scattered)
             return emitted + ambientLighting + directLighting;
 
-        Color bounced = traceRay(scene, sample.scatteredRay, depth - 1);
+        Color bounced = _traceRay(scene, sample.scatteredRay, depth - 1);
 
         double cosTheta = std::max(
             0.0,
@@ -97,14 +98,38 @@ namespace core {
             + indirect;
     }
 
+    void DefaultRenderer::_updateArgs()
+    {
+        try {
+            const std::string str = _cliManager.getConfig("spp").value.value();
+            _samplePerPixel = std::stoi(str);
+        } catch (const std::exception &e) {
+            throw cli::CLIManagerException("Impossible to parse spp arg", e);
+        }
+        if (_samplePerPixel <= 0) {
+            throw cli::CLIManagerException("--spp cannot be <= 0");
+        }
+        try {
+            const std::string str = _cliManager.getConfig("max-depth").value.value();
+            _maxDepth = std::stoi(str);
+        } catch (const std::exception &e) {
+            throw cli::CLIManagerException("Impossible to parse max-depth arg", e);
+        }
+        if (_samplePerPixel <= 0) {
+            throw cli::CLIManagerException("--max-depth cannot be <= 0");
+        }
+    }
+
     std::future<void> DefaultRenderer::render(
         const Scene &scene,
         Canva &canva
     )
     {
+        _updateArgs();
+
         return std::async(
             std::launch::async,
-            [&scene, &canva]()
+            [&]()
             {
                 const unsigned int w = canva.getWidth();
                 const unsigned int h = canva.getHeight();
@@ -113,12 +138,10 @@ namespace core {
 
                 for (unsigned int y = 0; y < h; ++y) {
                     for (unsigned int x = 0; x < w; ++x) {
-                        constexpr int SAMPLES_PER_PIXEL = 64;
-                        constexpr int MAX_DEPTH = 8;
 
                         Color pixelColor{0.0, 0.0, 0.0};
 
-                        for (int s = 0; s < SAMPLES_PER_PIXEL; ++s) {
+                        for (int s = 0; s < _samplePerPixel; ++s) {
                             double u =
                                 (static_cast<double>(x) + helper::VectorHelper::randomDouble(0.0, 1.0))
                                 / static_cast<double>(w - 1);
@@ -129,10 +152,10 @@ namespace core {
 
                             Ray ray = camera.getRay(u, v);
 
-                            pixelColor += traceRay(scene, ray, MAX_DEPTH);
+                            pixelColor += _traceRay(scene, ray, _maxDepth);
                         }
 
-                        pixelColor = pixelColor / static_cast<double>(SAMPLES_PER_PIXEL);
+                        pixelColor = pixelColor / static_cast<double>(_samplePerPixel);
                         pixelColor.clamp();
 
                         canva.pushPixel(x, y, pixelColor);
