@@ -19,7 +19,8 @@ namespace primitivesPL {
             const math::Vector3d c = core::SceneParser::buildVector3d(config, true, "c");
 
             std::unique_ptr<core::IMaterial> ptr = parser.buildMaterial(config, "material");
-            return std::make_unique<TriangleEntity>(a.toPoint(), b.toPoint(), c.toPoint(), std::make_unique<core::MaterialAccesser>(std::move(ptr)));
+            math::MatrixTransformation trans = core::SceneParser::buildMatrixTransformation(config, "transformations");
+            return std::make_unique<TriangleEntity>(a.toPoint(), b.toPoint(), c.toPoint(), std::make_unique<core::MaterialAccesser>(std::move(ptr)), trans);
 
         } catch (const std::exception &e) {
             throw TriangleEntityFactoryException("Impossible to build limited cylinder at '" + config.getPath() + "'", e);

@@ -18,7 +18,8 @@ namespace primitivesPL {
             const math::Vector3d point = core::SceneParser::buildVector3d(config, true, "point");
 
             std::unique_ptr<core::IMaterial> ptr = parser.buildMaterial(config, "material");
-            return std::make_unique<PlaneEntity>(normal, point.toPoint(), std::make_unique<core::MaterialAccesser>(std::move(ptr)));
+            math::MatrixTransformation trans = core::SceneParser::buildMatrixTransformation(config, "transformations");
+            return std::make_unique<PlaneEntity>(normal, point.toPoint(), std::make_unique<core::MaterialAccesser>(std::move(ptr)), trans);
 
         } catch (const std::exception &e) {
             throw PlaneEntityFactoryException("Impossible to build plane at '" + config.getPath() + "'", e);
