@@ -8,6 +8,8 @@
 #ifndef CONEENTITY_HPP
     #define CONEENTITY_HPP
 
+    #include <memory>
+
     #include "core/IEntity.hpp"
     #include "core/MaterialAccesser.hpp"
 
