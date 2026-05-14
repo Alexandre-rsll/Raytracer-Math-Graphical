@@ -19,7 +19,8 @@ namespace primitivesPL {
             double minorR = core::SceneParser::buildDouble(config, "minorR");
 
             std::unique_ptr<core::IMaterial> ptr = parser.buildMaterial(config, "material");
-            return std::make_unique<TorusEntity>(center.toPoint(), majorR, minorR, std::make_unique<core::MaterialAccesser>(std::move(ptr)));
+            math::MatrixTransformation trans = core::SceneParser::buildMatrixTransformation(config, "transformations");
+            return std::make_unique<TorusEntity>(center.toPoint(), majorR, minorR, std::make_unique<core::MaterialAccesser>(std::move(ptr)), trans);
 
         } catch (const std::exception &e) {
             throw TorusEntityFactoryException("Impossible to build torus at '" + config.getPath() + "'", e);
