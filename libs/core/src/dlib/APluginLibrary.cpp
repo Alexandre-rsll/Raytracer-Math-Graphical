@@ -5,7 +5,7 @@
 ** APluginLibrary
 */
 
-#include "../../include/core/dlib/APluginLibrary.hpp"
+#include "core/dlib/APluginLibrary.hpp"
 
 namespace core {
     void APluginLibrary::load(const std::string &path)
@@ -25,7 +25,8 @@ namespace core {
     IPlugin &APluginLibrary::getInstance()
     {
         if (!_instance.has_value()) {
-            void *symbol;
+            void *symbol = nullptr;
+
             try {
                 symbol = _getSymbol("buildInstance");
             } catch (const std::exception &e) {
@@ -33,14 +34,23 @@ namespace core {
             }
 
             if (symbol == nullptr) {
-                throw PluginLibraryException("Plugin doesn't contains the 'buildInstance' entrypoint symbol");
+                throw PluginLibraryException(
+                    "Plugin doesn't contain the 'buildInstance' entrypoint symbol"
+                );
             }
-            const auto func = reinterpret_cast<IPlugin *(*)()>(symbol);
-            if (func == nullptr) {
-                throw PluginLibraryException("Plugin 'buildInstance' symbol cannot be casted to the correct function ptr");
+
+            auto func = reinterpret_cast<IPlugin *(*)()>(symbol);
+
+            IPlugin *plugin = func();
+            if (plugin == nullptr) {
+                throw PluginLibraryException(
+                    "Plugin 'buildInstance' returned nullptr"
+                );
             }
-            this->_instance = std::unique_ptr<IPlugin>(func());
+
+            _instance = std::unique_ptr<IPlugin>(plugin);
         }
-        return *_instance.value();
+
+        return *(_instance.value());
     }
 }
