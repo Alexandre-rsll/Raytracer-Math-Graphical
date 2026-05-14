@@ -27,7 +27,7 @@ namespace core {
         HitRecord hit;
 
         if (!scene.hit(ray, math::Interval(0.0001, math::INFINITE), hit))
-            return Color{0.3, 0.3, 0.3}; //TODO REPLACE BY THE SCENE BG
+            return Color{1.0, 1.0, 1.0}; //TODO REPLACE BY THE SCENE BG
 
         const IMaterial *material = hit.material;
 
