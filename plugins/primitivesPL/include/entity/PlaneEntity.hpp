@@ -8,6 +8,8 @@
 #ifndef PLANEENTITY_HPP
     #define PLANEENTITY_HPP
 
+    #include <memory>
+
     #include "core/IEntity.hpp"
     #include "core/MaterialAccesser.hpp"
 
@@ -26,8 +28,8 @@ namespace primitivesPL {
 
         ~PlaneEntity() override = default;
 
-        bool hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept override;
-        math::AABB getAABB() const noexcept override;
+        [[nodiscard]] bool hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept override;
+        [[nodiscard]] math::AABB getAABB() const noexcept override;
 
     private:
         math::Vector3d _normal;

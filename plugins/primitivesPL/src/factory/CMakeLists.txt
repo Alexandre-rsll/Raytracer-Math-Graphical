@@ -1,4 +1,11 @@
 target_sources(${PROJECT_NAME}
     PRIVATE
         SphereEntityFactory.cpp
+        ConeEntityFactory.cpp
+        CylinderEntityFactory.cpp
+        LimitedConeEntityFactory.cpp
+        LimitedCylinderEntityFactory.cpp
+        PlaneEntityFactory.cpp
+        TorusEntityFactory.cpp
+        TriangleEntityFactory.cpp
 )
