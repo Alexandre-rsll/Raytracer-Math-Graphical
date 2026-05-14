@@ -26,8 +26,8 @@ namespace primitivesPL {
 
         ~TorusEntity() override = default;
 
-        bool hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept override;
-        math::AABB getAABB() const noexcept override;
+        [[nodiscard]] bool hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept override;
+        [[nodiscard]] math::AABB getAABB() const noexcept override;
 
     private:
         math::Point3d _center;
