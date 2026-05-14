@@ -8,6 +8,8 @@
 #ifndef SPHEREENTITY_HPP
     #define SPHEREENTITY_HPP
 
+    #include <memory>
+
     #include "core/IEntity.hpp"
     #include "core/MaterialAccesser.hpp"
 
@@ -19,6 +21,7 @@ namespace primitivesPL {
 
         ~SphereEntity() override = default;
 
+        [[nodiscard]]
         bool hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept override;
 
         [[nodiscard]]
