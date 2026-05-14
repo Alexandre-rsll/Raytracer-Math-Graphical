@@ -12,6 +12,7 @@
 
     #include "core/IEntity.hpp"
     #include "core/MaterialAccesser.hpp"
+    #include "math/MatrixTransformation.hpp"
 
 namespace primitivesPL {
 
@@ -19,7 +20,8 @@ namespace primitivesPL {
     public:
         explicit ConeEntity(
             const math::Point3d &apex,
-            std::unique_ptr<core::MaterialAccesser> material) noexcept
+            std::unique_ptr<core::MaterialAccesser> material,
+            math::MatrixTransformation trans) noexcept
             : _apex(apex),
               _material(std::move(material)),
               _materialPtr(_material->ptr()) {}
