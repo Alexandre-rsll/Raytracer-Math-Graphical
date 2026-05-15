@@ -8,4 +8,5 @@ target_sources(${PROJECT_NAME}
         Camera.cpp
         SceneParser.cpp
         Scene.cpp
+        BVH.cpp
 )

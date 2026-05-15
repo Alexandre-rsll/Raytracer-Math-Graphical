@@ -51,6 +51,15 @@ static void registerCLIOptions(cli::CLIManager &manager)
         .setDefaultValue("8")
         .build()
     );
+
+    manager.registerConfigOption(cli::CLIOptionBuilder()
+        .setKey("threads")
+        .setDescription("Precise the number of threads to use")
+        .setReducedKey("t")
+        .setIsOptional(true)
+        .setHasValue(true)
+        .build()
+    );
 }
 
 int main(const int argc, char const *const *argv)
