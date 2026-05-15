@@ -11,6 +11,7 @@
     #include <memory>
 
     #include "core/IEntity.hpp"
+    #include "math/MatrixTransformation.hpp"
     #include "core/IMaterial.hpp"
 
 namespace primitivesPL {
@@ -21,10 +22,8 @@ namespace primitivesPL {
             const math::Point3d &baseCenter,
             double radius,
             double height,
-            std::unique_ptr<core::MaterialAccesser> material) noexcept
-            : _baseCenter(baseCenter), _radius(radius), _height(height),
-              _material(std::move(material)),
-              _materialPtr(_material->ptr()) {}
+            std::unique_ptr<core::MaterialAccesser> material,
+            math::MatrixTransformation trans) noexcept;
 
         ~LimitedCylinderEntity() override = default;
 
@@ -32,9 +31,11 @@ namespace primitivesPL {
         [[nodiscard]] math::AABB getAABB() const noexcept override;
 
     private:
-        math::Point3d _baseCenter;
         double _radius;
         double _height;
+        math::MatrixTransformation _forwardTrans;
+        math::MatrixTransformation _invTrans;
+        math::MatrixTransformation _normalMat;
         std::unique_ptr<core::MaterialAccesser> _material;
         const core::IMaterial *_materialPtr;
     };

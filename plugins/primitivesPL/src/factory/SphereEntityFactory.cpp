@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2026
 ** bsOpenCL
 ** File description:
-** SphereEntity
+** SphereEntityFactory
 */
 
 #include "factory/SphereEntityFactory.hpp"
@@ -15,10 +15,12 @@ namespace primitivesPL {
     {
         try {
             const math::Vector3d pos = core::SceneParser::buildVector3d(config, true, "position");
-            double radius = core::SceneParser::buildDouble(config, "radius");
+            const double radius = core::SceneParser::buildDouble(config, "radius");
 
             std::unique_ptr<core::IMaterial> ptr = parser.buildMaterial(config, "material");
-            return std::make_unique<SphereEntity>(pos.toPoint(), radius, std::make_unique<core::MaterialAccesser>(std::move(ptr)));
+            const math::MatrixTransformation trans = core::SceneParser::buildMatrixTransformation(config, "transformations");
+            const math::Point3d worldPos = trans.transformPoint(pos.toPoint());
+            return std::make_unique<SphereEntity>(worldPos, radius, std::make_unique<core::MaterialAccesser>(std::move(ptr)), trans);
 
         } catch (const std::exception &e) {
             throw SphereEntityFactoryException("Impossible to build sphere at '" + config.getPath() + "'", e);

@@ -15,10 +15,11 @@ namespace primitivesPL {
     {
         try {
             const math::Vector3d center = core::SceneParser::buildVector3d(config, true, "center");
-            double radius = core::SceneParser::buildDouble(config, "radius");
+            const double radius = core::SceneParser::buildDouble(config, "radius");
 
             std::unique_ptr<core::IMaterial> ptr = parser.buildMaterial(config, "material");
-            return std::make_unique<CylinderEntity>(center.toPoint(), radius, std::make_unique<core::MaterialAccesser>(std::move(ptr)));
+            const math::MatrixTransformation trans = core::SceneParser::buildMatrixTransformation(config, "transformations");
+            return std::make_unique<CylinderEntity>(center.toPoint(), radius, std::make_unique<core::MaterialAccesser>(std::move(ptr)), trans);
 
         } catch (const std::exception &e) {
             throw CylinderEntityFactoryException("Impossible to build cylinder at '" + config.getPath() + "'", e);

@@ -12,14 +12,27 @@
 
 namespace primitivesPL {
 
+ConeEntity::ConeEntity(
+    const math::Point3d &apex,
+    std::unique_ptr<core::MaterialAccesser> material,
+    math::MatrixTransformation trans) noexcept
+    : _material(std::move(material)),
+      _materialPtr(_material->ptr())
+{
+    _forwardTrans = math::MatrixTransformation::translation(apex.toVector()) * trans;
+    _invTrans = _forwardTrans.inverse();
+    _normalMat = _invTrans.transposed();
+}
+
 bool ConeEntity::hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept
 {
-    const double ox = ray.getOrigin().getX() - _apex.getX();
-    const double oy = ray.getOrigin().getY() - _apex.getY();
-    const double oz = ray.getOrigin().getZ() - _apex.getZ();
-    const double dx = ray.getDirection().getX();
-    const double dy = ray.getDirection().getY();
-    const double dz = ray.getDirection().getZ();
+    const core::Ray localRay = _invTrans.transformRay(ray);
+    const double ox = localRay.getOrigin().getX();
+    const double oy = localRay.getOrigin().getY();
+    const double oz = localRay.getOrigin().getZ();
+    const double dx = localRay.getDirection().getX();
+    const double dy = localRay.getDirection().getY();
+    const double dz = localRay.getDirection().getZ();
     const double a = dx * dx + dz * dz - dy * dy;
     const double b = 2.0 * (ox * dx + oz * dz - oy * dy);
     const double c = ox * ox + oz * oz - oy * oy;
@@ -43,13 +56,12 @@ bool ConeEntity::hit(const core::Ray &ray, const math::Interval &rayT, core::Hit
                 return false;
         }
     }
-    result.t = t;
-    result.point = ray.at(t);
-    const double lx = result.point.getX() - _apex.getX();
-    const double ly = result.point.getY() - _apex.getY();
-    const double lz = result.point.getZ() - _apex.getZ();
-    const math::Vector3d outwardNormal = math::Vector3dUtil::normalized({lx, -ly, lz});
-    result.setFrontFace(ray, outwardNormal);
+    const math::Point3d localHit = localRay.at(t);
+    result.point = _forwardTrans.transformPoint(localHit);
+    result.t = math::Vector3dUtil::length(result.point - ray.getOrigin());
+    const math::Vector3d localNormal = math::Vector3dUtil::normalized(
+        {localHit.getX(), -localHit.getY(), localHit.getZ()});
+    result.setFrontFace(ray, math::Vector3dUtil::normalized(_normalMat.transformVector(localNormal)));
     result.material = _materialPtr;
     return true;
 }

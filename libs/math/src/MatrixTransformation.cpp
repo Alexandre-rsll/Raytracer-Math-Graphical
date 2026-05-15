@@ -132,6 +132,44 @@ namespace math {
     }
 
 
+    MatrixTransformation MatrixTransformation::inverse() const noexcept
+    {
+        double aug[4][8];
+
+        for (std::size_t i = 0; i < 4; i++) {
+            for (std::size_t j = 0; j < 4; j++)
+                aug[i][j] = get(i, j);
+            for (std::size_t j = 0; j < 4; j++)
+                aug[i][4 + j] = (i == j) ? 1.0 : 0.0;
+        }
+        for (std::size_t col = 0; col < 4; col++) {
+            std::size_t pivot = col;
+            for (std::size_t row = col + 1; row < 4; row++)
+                if (std::abs(aug[row][col]) > std::abs(aug[pivot][col]))
+                    pivot = row;
+            if (pivot != col)
+                for (std::size_t j = 0; j < 8; j++)
+                    std::swap(aug[col][j], aug[pivot][j]);
+            double d = aug[col][col];
+            if (std::abs(d) < 1e-12)
+                continue;
+            for (std::size_t j = 0; j < 8; j++)
+                aug[col][j] /= d;
+            for (std::size_t row = 0; row < 4; row++) {
+                if (row == col)
+                    continue;
+                double f = aug[row][col];
+                for (std::size_t j = 0; j < 8; j++)
+                    aug[row][j] -= f * aug[col][j];
+            }
+        }
+        std::array<double, 16> result{};
+        for (std::size_t i = 0; i < 4; i++)
+            for (std::size_t j = 0; j < 4; j++)
+                result[i * 4 + j] = aug[i][4 + j];
+        return MatrixTransformation(result);
+    }
+
     Point3d MatrixTransformation::transformPoint(const Point3d &point) const noexcept
     {
         const double x = point.getX();

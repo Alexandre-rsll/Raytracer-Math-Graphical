@@ -12,14 +12,30 @@
 
 namespace primitivesPL {
 
+TorusEntity::TorusEntity(
+    const math::Point3d &center,
+    double majorR,
+    double minorR,
+    std::unique_ptr<core::MaterialAccesser> material,
+    math::MatrixTransformation trans) noexcept
+    : _majorR(majorR), _minorR(minorR),
+      _material(std::move(material)),
+      _materialPtr(_material->ptr())
+{
+    _forwardTrans = math::MatrixTransformation::translation(center.toVector()) * trans;
+    _invTrans = _forwardTrans.inverse();
+    _normalMat = _invTrans.transposed();
+}
+
 bool TorusEntity::hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept
 {
-    const double ox = ray.getOrigin().getX() - _center.getX();
-    const double oy = ray.getOrigin().getY() - _center.getY();
-    const double oz = ray.getOrigin().getZ() - _center.getZ();
-    const double dx = ray.getDirection().getX();
-    const double dy = ray.getDirection().getY();
-    const double dz = ray.getDirection().getZ();
+    const core::Ray localRay = _invTrans.transformRay(ray);
+    const double ox = localRay.getOrigin().getX();
+    const double oy = localRay.getOrigin().getY();
+    const double oz = localRay.getOrigin().getZ();
+    const double dx = localRay.getDirection().getX();
+    const double dy = localRay.getDirection().getY();
+    const double dz = localRay.getDirection().getZ();
     const double R = _majorR;
     const double r = _minorR;
     const double M = dx * dx + dy * dy + dz * dz;
@@ -44,21 +60,22 @@ bool TorusEntity::hit(const core::Ray &ray, const math::Interval &rayT, core::Hi
             bestT = t;
     if (bestT < 0.0)
         return false;
-    result.t = bestT;
-    result.point = ray.at(bestT);
 
-    const double lx = result.point.getX() - _center.getX();
-    const double ly = result.point.getY() - _center.getY();
-    const double lz = result.point.getZ() - _center.getZ();
+    const math::Point3d localHit = localRay.at(bestT);
+    result.point = _forwardTrans.transformPoint(localHit);
+    result.t = math::Vector3dUtil::length(result.point - ray.getOrigin());
+    const double lx = localHit.getX();
+    const double ly = localHit.getY();
+    const double lz = localHit.getZ();
     const double rho = std::sqrt(lx * lx + lz * lz);
-    math::Vector3d outwardNormal;
+    math::Vector3d localNormal;
 
     if (rho < 1e-10) {
-        outwardNormal = {0.0, ly > 0.0 ? 1.0 : -1.0, 0.0};
+        localNormal = {0.0, ly > 0.0 ? 1.0 : -1.0, 0.0};
     } else {
-        outwardNormal = math::Vector3dUtil::normalized({lx * (1.0 - R / rho), ly, lz * (1.0 - R / rho)});
+        localNormal = math::Vector3dUtil::normalized({lx * (1.0 - R / rho), ly, lz * (1.0 - R / rho)});
     }
-    result.setFrontFace(ray, outwardNormal);
+    result.setFrontFace(ray, math::Vector3dUtil::normalized(_normalMat.transformVector(localNormal)));
     result.material = _materialPtr;
     return true;
 }
@@ -66,9 +83,25 @@ bool TorusEntity::hit(const core::Ray &ray, const math::Interval &rayT, core::Hi
 math::AABB TorusEntity::getAABB() const noexcept
 {
     const double bound = _majorR + _minorR;
-    return math::AABB{
-        .min = {_center.getX() - bound, _center.getY() - _minorR, _center.getZ() - bound},
-        .max = {_center.getX() + bound, _center.getY() + _minorR, _center.getZ() + bound}};
+    const math::Point3d corners[8] = {
+        _forwardTrans.transformPoint({-bound, -_minorR, -bound}),
+        _forwardTrans.transformPoint({ bound, -_minorR, -bound}),
+        _forwardTrans.transformPoint({-bound, _minorR, -bound}),
+        _forwardTrans.transformPoint({ bound, _minorR, -bound}),
+        _forwardTrans.transformPoint({-bound, -_minorR, bound}),
+        _forwardTrans.transformPoint({ bound, -_minorR, bound}),
+        _forwardTrans.transformPoint({-bound, _minorR, bound}),
+        _forwardTrans.transformPoint({ bound, _minorR, bound}),
+    };
+    double minX = corners[0].getX(), maxX = corners[0].getX();
+    double minY = corners[0].getY(), maxY = corners[0].getY();
+    double minZ = corners[0].getZ(), maxZ = corners[0].getZ();
+    for (int i = 1; i < 8; i++) {
+        minX = std::min(minX, corners[i].getX()); maxX = std::max(maxX, corners[i].getX());
+        minY = std::min(minY, corners[i].getY()); maxY = std::max(maxY, corners[i].getY());
+        minZ = std::min(minZ, corners[i].getZ()); maxZ = std::max(maxZ, corners[i].getZ());
+    }
+    return math::AABB{.min = {minX, minY, minZ}, .max = {maxX, maxY, maxZ}};
 }
 
 }

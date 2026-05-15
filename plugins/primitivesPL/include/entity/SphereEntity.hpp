@@ -11,13 +11,17 @@
     #include <memory>
 
     #include "core/IEntity.hpp"
+    #include "math/MatrixTransformation.hpp"
     #include "core/IMaterial.hpp"
 
 namespace primitivesPL {
 
     class SphereEntity : public core::IEntity {
     public:
-        explicit SphereEntity(const math::Point3d &origin, const double radius, std::unique_ptr<core::MaterialAccesser> material) noexcept : _origin(origin), _radius(radius), _material(std::move(material)), _materialPtr(_material->ptr()) {};
+        explicit SphereEntity(
+            const math::Point3d &origin, const double radius,
+            std::unique_ptr<core::MaterialAccesser> material,
+            math::MatrixTransformation trans) noexcept : _origin(origin), _radius(radius), _material(std::move(material)), _materialPtr(_material->ptr()) {};
 
         ~SphereEntity() override = default;
 

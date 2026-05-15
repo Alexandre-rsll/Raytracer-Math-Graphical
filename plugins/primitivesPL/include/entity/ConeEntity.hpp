@@ -11,6 +11,7 @@
     #include <memory>
 
     #include "core/IEntity.hpp"
+    #include "math/MatrixTransformation.hpp"
     #include "core/IMaterial.hpp"
 
 namespace primitivesPL {
@@ -19,10 +20,8 @@ namespace primitivesPL {
     public:
         explicit ConeEntity(
             const math::Point3d &apex,
-            std::unique_ptr<core::MaterialAccesser> material) noexcept
-            : _apex(apex),
-              _material(std::move(material)),
-              _materialPtr(_material->ptr()) {}
+            std::unique_ptr<core::MaterialAccesser> material,
+            math::MatrixTransformation trans) noexcept;
 
         ~ConeEntity() override = default;
 
@@ -30,7 +29,9 @@ namespace primitivesPL {
         [[nodiscard]] math::AABB getAABB() const noexcept override;
 
     private:
-        math::Point3d _apex;
+        math::MatrixTransformation _forwardTrans;
+        math::MatrixTransformation _invTrans;
+        math::MatrixTransformation _normalMat;
         std::unique_ptr<core::MaterialAccesser> _material;
         const core::IMaterial *_materialPtr;
     };
