@@ -35,6 +35,7 @@ namespace core {
         [[nodiscard]] std::unique_ptr<IEntity> buildEntity(const libconfig::Setting &config);
         [[nodiscard]] std::unique_ptr<ILight> buildLight(const libconfig::Setting &config);
         [[nodiscard]] std::unique_ptr<IMaterial> buildMaterial(const libconfig::Setting &config, const std::string &key = "");
+        [[nodiscard]] std::unique_ptr<ITexture> buildTexture(const libconfig::Setting &config, const std::string &key = "");
 
         [[nodiscard]] static Camera buildCamera(const libconfig::Setting &config, const std::string &key = "");
         [[nodiscard]] static math::MatrixTransformation buildMatrixTransformation(const libconfig::Setting &config, const std::string &key = "");

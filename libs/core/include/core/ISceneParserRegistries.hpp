@@ -8,6 +8,7 @@
 #ifndef RAYTRACER_ISCENEPARSERREGISTRIES_HPP
     #define RAYTRACER_ISCENEPARSERREGISTRIES_HPP
 
+    #include "ITextureFactory.hpp"
     #include "core/Registry.hpp"
     #include "core/IEntityFactory.hpp"
     #include "core/ILightFactory.hpp"
@@ -18,6 +19,7 @@ namespace core {
     using EntityFactoryRegistry = Registry<IEntityFactory>;
     using LightFactoryRegistry = Registry<ILightFactory>;
     using MaterialFactoryRegistry = Registry<IMaterialFactory>;
+    using TextureFactoryRegistry = Registry<ITextureFactory>;
 
     class ISceneParserRegistries {
     public:
@@ -31,6 +33,9 @@ namespace core {
 
         [[nodiscard]] virtual const MaterialFactoryRegistry &getMaterialFactoryRegistry() const noexcept = 0;
         [[nodiscard]] virtual MaterialFactoryRegistry &getMaterialFactoryRegistry() noexcept = 0;
+
+        [[nodiscard]] virtual const TextureFactoryRegistry &getTextureFactoryRegistry() const noexcept = 0;
+        [[nodiscard]] virtual TextureFactoryRegistry &getTextureFactoryRegistry() noexcept = 0;
 
     };
 }
