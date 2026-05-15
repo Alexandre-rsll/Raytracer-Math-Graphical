@@ -10,16 +10,15 @@
 #include <algorithm>
 #include <cmath>
 
-#include "core/helper/VectorHelper.hpp"
-
 namespace materialsPL {
 
     TransparentMaterial::TransparentMaterial(
         std::unique_ptr<core::TextureAccesser> textureAccesser,
-        const double opacity) :
-    _textureAccesser(std::move(textureAccesser)),
-    _texturePtr(_textureAccesser->ptr()),
-    _opacity(std::clamp(opacity, 0.0, 1.0))
+        const double opacity
+    ) :
+        _textureAccesser(std::move(textureAccesser)),
+        _texturePtr(_textureAccesser->ptr()),
+        _opacity(std::clamp(opacity, 0.0, 1.0))
     {
     }
 
@@ -36,11 +35,11 @@ namespace materialsPL {
             direction
         );
 
-        sample.attenuation = core::Color(
-            1.0 - _opacity,
-            1.0 - _opacity,
-            1.0 - _opacity
-        );
+        const core::Color tint = _texturePtr->getColor(ctx.hit.u, ctx.hit.v);
+
+        sample.attenuation =
+            core::Color(1.0, 1.0, 1.0) * (1.0 - _opacity)
+            + tint * _opacity;
 
         sample.pdf = 1.0;
         sample.scattered = true;
@@ -54,16 +53,10 @@ namespace materialsPL {
         const math::Vector3d &outDir
     ) const
     {
-        const math::Vector3d n =
-            math::Vector3dUtil::normalized(ctx.hit.normal);
+        (void)ctx;
+        (void)outDir;
 
-        const math::Vector3d l =
-            math::Vector3dUtil::normalized(outDir);
-
-        const double cosTheta = std::max(0.0, n.dot(l));
-
-        return _texturePtr->getColor(ctx.hit.u, ctx.hit.v)
-            * (_opacity * cosTheta / M_PI);
+        return core::Color(0.0, 0.0, 0.0);
     }
 
     double TransparentMaterial::pdf(
@@ -74,7 +67,22 @@ namespace materialsPL {
         (void)ctx;
         (void)outDir;
 
-        return 1.0;
+        return 0.0;
+    }
+
+    bool TransparentMaterial::isTransparent() const
+    {
+        return _opacity < 1.0;
+    }
+
+    core::Color TransparentMaterial::transparencyColor(
+        const core::HitRecord &hit
+    ) const
+    {
+        const core::Color tint = _texturePtr->getColor(hit.u, hit.v);
+
+        return core::Color(1.0, 1.0, 1.0) * (1.0 - _opacity)
+            + tint * _opacity;
     }
 
 }

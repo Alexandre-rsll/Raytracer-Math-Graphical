@@ -38,6 +38,12 @@ namespace materialsPL {
             const math::Vector3d &outDir
         ) const override;
 
+        [[nodiscard]]
+        bool isTransparent() const override;
+
+        [[nodiscard]]
+        core::Color transparencyColor(const core::HitRecord &hit) const override;
+
     private:
         std::unique_ptr<core::TextureAccesser> _textureAccesser;
         const core::ITexture *_texturePtr;
