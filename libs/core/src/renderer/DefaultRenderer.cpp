@@ -59,6 +59,22 @@ namespace core {
 
         const Color emitted = material->emitted(hit);
 
+        MaterialSample sample;
+
+        if (!material->scatter(ctx, sample) || !sample.scattered)
+            return emitted;
+
+        Color bounced = _traceRay(
+            scene,
+            sample.scatteredRay,
+            depth - 1,
+            stats
+        );
+
+        if (sample.isSpecular) {
+            return emitted + sample.attenuation * bounced;
+        }
+
         const Color ambientLighting =
             material->evaluate(ctx, hit.normal)
             * scene.getAmbient()
@@ -81,11 +97,34 @@ namespace core {
 
             ++stats.shadowRays;
 
-            if (scene.hit(
-                    shadowRay,
-                    math::Interval(0.0001, lightSample.distance - 0.0001),
+            Color shadowTransmittance{1.0, 1.0, 1.0};
+            Ray currentShadowRay = shadowRay;
+            double remainingDistance = lightSample.distance;
+
+            while (scene.hit(
+                    currentShadowRay,
+                    math::Interval(0.0001, remainingDistance - 0.0001),
                     shadowHit
                 )
+            ) {
+                if (shadowHit.material == nullptr || !shadowHit.material->isTransparent()) {
+                    shadowTransmittance = Color{0.0, 0.0, 0.0};
+                    break;
+                }
+
+                shadowTransmittance = shadowTransmittance * shadowHit.material->transparencyColor(shadowHit);
+
+                currentShadowRay = Ray(
+                    shadowHit.point + currentShadowRay.getDirection() * 0.001,
+                    currentShadowRay.getDirection()
+                );
+
+                remainingDistance -= 0.001;
+            }
+
+            if (shadowTransmittance.r() <= 0.0 &&
+                shadowTransmittance.g() <= 0.0 &&
+                shadowTransmittance.b() <= 0.0
             ) {
                 continue;
             }
@@ -98,26 +137,8 @@ namespace core {
             directLighting +=
                 material->evaluate(ctx, lightSample.directionToLight)
                 * lightSample.radiance
+                * shadowTransmittance
                 * cosTheta;
-        }
-
-        MaterialSample sample;
-
-        if (!material->scatter(ctx, sample) || !sample.scattered)
-            return emitted + ambientLighting + directLighting;
-
-        Color bounced = _traceRay(
-            scene,
-            sample.scatteredRay,
-            depth - 1,
-            stats
-        );
-
-        if (sample.isSpecular) {
-            return emitted
-                + ambientLighting
-                + directLighting
-                + sample.attenuation * bounced;
         }
 
         if (sample.pdf <= 0.0)

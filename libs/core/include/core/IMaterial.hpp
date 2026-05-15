@@ -68,6 +68,19 @@ namespace core {
         {
             return 0.0;
         }
+
+        [[nodiscard]]
+        virtual bool isTransparent() const
+        {
+            return false;
+        }
+
+        [[nodiscard]]
+        virtual Color transparencyColor(const HitRecord &hit) const
+        {
+            (void)hit;
+            return Color(0.0, 0.0, 0.0);
+        }
     };
 
     using MaterialAccesser = TAccesser<IMaterial>;
