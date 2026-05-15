@@ -13,6 +13,7 @@
 
     #include "core/IPlugin.hpp"
     #include "GUI.hpp"
+#include "factory/ImageTextureFactory.hpp"
 
 namespace SfmlPL {
 
@@ -38,6 +39,7 @@ namespace SfmlPL {
 
         void load(core::Registries &registries) override
         {
+            registries.getTextureFactoryRegistry().addToRegistry("image", std::make_unique<sfmlPL::ImageTextureFactory>());
         };
 
         [[nodiscard]] const std::string &getName() const override
