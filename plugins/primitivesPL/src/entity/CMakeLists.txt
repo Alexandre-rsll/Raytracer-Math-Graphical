@@ -8,4 +8,5 @@ target_sources(${PROJECT_NAME}
         LimitedConeEntity.cpp
         TorusEntity.cpp
         TriangleEntity.cpp
+        MobiusEntity.cpp
 )
