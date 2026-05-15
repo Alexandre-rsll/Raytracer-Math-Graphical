@@ -11,7 +11,7 @@
     #include <memory>
 
     #include "core/IEntity.hpp"
-    #include "core/MaterialAccesser.hpp"
+    #include "core/IMaterial.hpp"
 
 namespace primitivesPL {
 

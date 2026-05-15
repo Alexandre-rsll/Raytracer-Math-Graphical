@@ -5,8 +5,6 @@
 ** entrypoint
 */
 
-#include <memory>
-
 #include "SfmlPlugin.hpp"
 
 extern "C" {

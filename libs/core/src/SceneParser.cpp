@@ -35,6 +35,25 @@ namespace core {
         }
     }
 
+    [[nodiscard]] std::unique_ptr<ITexture> SceneParser::buildTexture(const libconfig::Setting &config, const std::string &key)
+    {
+        try {
+            auto &conf = key.empty() ? config : getSetting(config, key);
+
+            if (!conf.exists("name")) {
+                throw SceneParserException("Invalid Texture without 'name' key");
+            }
+            const std::string &name = conf.lookup("name");
+
+            if (!_registries.getTextureFactoryRegistry().haveInRegistry(name)) {
+                throw SceneParserException("Texture \"" + name + "\" does not exist");
+            }
+            return _registries.getTextureFactoryRegistry().get(name).build(*this, conf);
+        } catch (const std::exception &e) {
+            throw SceneParserException("Impossible to parse Texture at '" + config.getPath() + (key.empty() ? "" : "." + key) +"'", e);
+        }
+    }
+
     [[nodiscard]] std::unique_ptr<Scene> SceneParser::buildScene(const libconfig::Setting &config)
     {
         auto builder = SceneBuilder();
@@ -241,7 +260,7 @@ namespace core {
             c.setG(buildDouble(conf, "g", false));
             c.setB(buildDouble(conf, "b", false));
         } catch (const std::exception &e) {
-            throw SceneParserException("Impossible to create Vector at '" + conf.getPath() + "'", e);
+            throw SceneParserException("Impossible to create Color at '" + conf.getPath() + "'", e);
         }
         return c;
     }

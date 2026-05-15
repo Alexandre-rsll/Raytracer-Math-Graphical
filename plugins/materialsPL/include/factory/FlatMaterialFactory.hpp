@@ -13,16 +13,16 @@
 
 namespace materialsPL {
 
-    class FlatColorMaterialFactoryException : public ProgramException {
+    class FlatMaterialFactoryException : public ProgramException {
     public:
-        explicit FlatColorMaterialFactoryException(const std::string &msg) : ProgramException(msg) {}
-        explicit FlatColorMaterialFactoryException(const std::string &msg, const std::exception &reason) : ProgramException(msg, reason) {}
+        explicit FlatMaterialFactoryException(const std::string &msg) : ProgramException(msg) {}
+        explicit FlatMaterialFactoryException(const std::string &msg, const std::exception &reason) : ProgramException(msg, reason) {}
     };
 
-    class FlatColorMaterialFactory : public core::IMaterialFactory {
+    class FlatMaterialFactory : public core::IMaterialFactory {
     public:
-        explicit FlatColorMaterialFactory() = default;
-        ~FlatColorMaterialFactory() override = default;
+        explicit FlatMaterialFactory() = default;
+        ~FlatMaterialFactory() override = default;
 
         std::unique_ptr<core::IMaterial> build(core::SceneParser &parser, const libconfig::Setting &config) const override;
     };

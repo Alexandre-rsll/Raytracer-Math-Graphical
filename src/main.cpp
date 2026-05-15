@@ -10,7 +10,7 @@
 #include "core/dlib/APluginLibrary.hpp"
 #include "core/CoreEngine.hpp"
 #include "core/renderer/DefaultRenderer.hpp"
-#include "core/MaterialAccesser.hpp"
+#include "core/TAccesser.hpp"
 
 static void registerCLIOptions(cli::CLIManager &manager)
 {
