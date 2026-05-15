@@ -9,6 +9,7 @@
     #define TEXTURESPLUGIN_HPP
 
     #include "core/IPlugin.hpp"
+#include "factory/CheckerTextureFactory.hpp"
 #include "factory/ColorTextureFactory.hpp"
 
 namespace texturesPL {
@@ -28,6 +29,7 @@ namespace texturesPL {
         void load(core::Registries &registries) override
         {
             registries.getTextureFactoryRegistry().addToRegistry("color", std::make_unique<ColorTextureFactory>());
+            registries.getTextureFactoryRegistry().addToRegistry("checker", std::make_unique<CheckerTextureFactory>());
         };
 
         [[nodiscard]] const std::string &getName() const override
