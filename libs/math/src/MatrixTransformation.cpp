@@ -92,6 +92,19 @@ namespace math {
         return matrix;
     }
 
+    MatrixTransformation MatrixTransformation::shear(const Vector3d &vx, const Vector3d &vy, const Vector3d &vz) noexcept
+    {
+        MatrixTransformation matrix;
+
+        matrix.set(0, 1, vx.getY());
+        matrix.set(0, 2, vx.getZ());
+        matrix.set(1, 0, vy.getX());
+        matrix.set(1, 2, vy.getZ());
+        matrix.set(2, 0, vz.getX());
+        matrix.set(2, 1, vz.getY());
+        return matrix;
+    }
+
     MatrixTransformation MatrixTransformation::operator*(const MatrixTransformation &other) const noexcept
     {
         MatrixTransformation result(std::array<double, 16>{});
