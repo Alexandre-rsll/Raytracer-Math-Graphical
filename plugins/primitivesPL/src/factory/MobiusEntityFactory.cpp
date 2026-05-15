@@ -18,9 +18,9 @@ namespace primitivesPL {
             const double radius = core::SceneParser::buildDouble(config, "radius");
             const double width = core::SceneParser::buildDouble(config, "width");
 
-            std::unique_ptr<core::IMaterial> ptr = parser.buildMaterial(config, "material");
+            auto ptr = parser.buildMaterial(config, "material");
             const math::MatrixTransformation trans = core::SceneParser::buildMatrixTransformation(config, "transformations");
-            return std::make_unique<MobiusEntity>(center.toPoint(), radius, width, std::make_unique<core::MaterialAccesser>(std::move(ptr)), trans);
+            return std::make_unique<MobiusEntity>(center.toPoint(), radius, width, std::move(ptr), trans);
 
         } catch (const std::exception &e) {
             throw MobiusEntityFactoryException("Impossible to build mobius at '" + config.getPath() + "'", e);
