@@ -19,8 +19,7 @@ namespace primitivesPL {
 
             auto ptr = parser.buildMaterial(config, "material");
             const math::MatrixTransformation trans = core::SceneParser::buildMatrixTransformation(config, "transformations");
-            const math::Point3d worldPos = trans.transformPoint(pos.toPoint());
-            return std::make_unique<SphereEntity>(worldPos, radius, std::move(ptr), trans);
+            return std::make_unique<SphereEntity>(pos.toPoint(), radius, std::make_unique<core::MaterialAccesser>(std::move(ptr)), trans);
 
         } catch (const std::exception &e) {
             throw SphereEntityFactoryException("Impossible to build sphere at '" + config.getPath() + "'", e);
