@@ -63,6 +63,8 @@ bool ConeEntity::hit(const core::Ray &ray, const math::Interval &rayT, core::Hit
         {localHit.getX(), -localHit.getY(), localHit.getZ()});
     result.setFrontFace(ray, math::Vector3dUtil::normalized(_normalMat.transformVector(localNormal)));
     result.material = _materialPtr;
+    result.u = (std::atan2(localHit.getZ(), localHit.getX()) + math::PI) / (2.0 * math::PI);
+    result.v = localHit.getY();
     return true;
 }
 

@@ -15,6 +15,7 @@
 #include "factory/SphereEntityFactory.hpp"
 #include "factory/TorusEntityFactory.hpp"
 #include "factory/TriangleEntityFactory.hpp"
+#include "factory/MobiusEntityFactory.hpp"
 
 namespace primitivePL {
     void PrimitivesPlugin::initialize(cli::CLIManager &cliManager) {}
@@ -45,5 +46,6 @@ namespace primitivePL {
         registries.getEntityFactoryRegistry().addToRegistry("sphere", std::make_unique<primitivesPL::SphereEntityFactory>());
         registries.getEntityFactoryRegistry().addToRegistry("torus", std::make_unique<primitivesPL::TorusEntityFactory>());
         registries.getEntityFactoryRegistry().addToRegistry("triangle", std::make_unique<primitivesPL::TriangleEntityFactory>());
+        registries.getEntityFactoryRegistry().addToRegistry("mobius", std::make_unique<primitivesPL::MobiusEntityFactory>());
     }
 }
