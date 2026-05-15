@@ -12,10 +12,12 @@
     #include <utility>
     #include <vector>
 
+    #include "ITexture.hpp"
     #include "core/BVH.hpp"
     #include "core/Camera.hpp"
     #include "core/IEntity.hpp"
     #include "core/ILight.hpp"
+    #include "core/IMaterial.hpp"
 
 namespace core {
 
@@ -26,11 +28,15 @@ namespace core {
             const Camera &camera,
              std::vector<std::unique_ptr<IEntity>> entities,
              std::vector<std::unique_ptr<ILight>> lights,
+             std::vector<std::unique_ptr<MaterialAccesser>> materials,
+             std::vector<std::unique_ptr<TextureAccesser>> textures,
              const Color &bgColor = Color(),
              const Color &ambient = Color()) :
         _camera(camera),
         _entities(std::move(entities)),
         _lights(std::move(lights)),
+        _materials(std::move(materials)),
+        _textures(std::move(textures)),
         _bgColor(bgColor),
         _ambient(ambient),
         _bvh(_entities) {}
@@ -50,6 +56,8 @@ namespace core {
         Camera _camera;
         std::vector<std::unique_ptr<IEntity>> _entities;
         std::vector<std::unique_ptr<ILight>> _lights;
+        std::remove_reference<std::vector<std::unique_ptr<TAccesser<IMaterial>>> &>::type _materials;
+        std::remove_reference<std::vector<std::unique_ptr<TAccesser<ITexture>>> &>::type _textures;
         Color _ambient;
         BVH _bvh;
         Color _bgColor;
@@ -78,13 +86,25 @@ namespace core {
             return *this;
         }
 
-        SceneBuilder &setAmbient(Color ambient)
+        SceneBuilder &addTexture(std::unique_ptr<TextureAccesser> texture)
+        {
+            _textures.push_back(std::move(texture));
+            return *this;
+        }
+
+        SceneBuilder &addMaterial(std::unique_ptr<MaterialAccesser> material)
+        {
+            _materials.push_back(std::move(material));
+            return *this;
+        }
+
+        SceneBuilder &setAmbient(const Color ambient)
         {
             _ambient = ambient;
             return *this;
         }
 
-        SceneBuilder &setBgColor(Color bgColor)
+        SceneBuilder &setBgColor(const Color bgColor)
         {
             _bgColor = bgColor;
             return *this;
@@ -92,18 +112,20 @@ namespace core {
 
         Scene build()
         {
-            return Scene(_camera, std::move(_entities), std::move(_lights), _ambient);
+            return Scene(_camera, std::move(_entities), std::move(_lights), std::move(_materials), std::move(_textures), _ambient);
         }
 
         std::unique_ptr<Scene> buildUnique()
         {
-            return std::make_unique<Scene>(_camera, std::move(_entities), std::move(_lights), _ambient);
+            return std::make_unique<Scene>(_camera, std::move(_entities), std::move(_lights), std::move(_materials), std::move(_textures), _ambient);
         }
 
     private:
         Camera _camera;
         std::vector<std::unique_ptr<IEntity>> _entities;
         std::vector<std::unique_ptr<ILight>> _lights;
+        std::vector<std::unique_ptr<MaterialAccesser>> _materials;
+        std::vector<std::unique_ptr<TextureAccesser>> _textures;
         Color _ambient;
         Color _bgColor;
     };
