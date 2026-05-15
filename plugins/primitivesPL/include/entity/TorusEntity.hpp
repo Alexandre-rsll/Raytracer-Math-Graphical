@@ -23,10 +23,7 @@ namespace primitivesPL {
             double majorR,
             double minorR,
             std::unique_ptr<core::MaterialAccesser> material,
-            math::MatrixTransformation trans) noexcept
-            : _center(center), _majorR(majorR), _minorR(minorR),
-              _material(std::move(material)),
-              _materialPtr(_material->ptr()) {}
+            math::MatrixTransformation trans) noexcept;
 
         ~TorusEntity() override = default;
 
@@ -34,9 +31,11 @@ namespace primitivesPL {
         [[nodiscard]] math::AABB getAABB() const noexcept override;
 
     private:
-        math::Point3d _center;
         double _majorR;
         double _minorR;
+        math::MatrixTransformation _forwardTrans;
+        math::MatrixTransformation _invTrans;
+        math::MatrixTransformation _normalMat;
         std::unique_ptr<core::MaterialAccesser> _material;
         const core::IMaterial *_materialPtr;
     };

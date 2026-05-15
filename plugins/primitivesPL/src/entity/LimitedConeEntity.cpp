@@ -11,41 +11,54 @@
 
 namespace primitivesPL {
 
+LimitedConeEntity::LimitedConeEntity(
+    const math::Point3d &apex,
+    double radius,
+    double height,
+    std::unique_ptr<core::MaterialAccesser> material,
+    math::MatrixTransformation trans) noexcept
+    : _radius(radius), _height(height),
+      _material(std::move(material)),
+      _materialPtr(_material->ptr())
+{
+    _forwardTrans = math::MatrixTransformation::translation(apex.toVector()) * trans;
+    _invTrans = _forwardTrans.inverse();
+    _normalMat = _invTrans.transposed();
+}
+
 bool LimitedConeEntity::hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept
 {
+    const core::Ray localRay = _invTrans.transformRay(ray);
     const double k = _radius / _height;
     const double k2 = k * k;
-    const double ox = ray.getOrigin().getX() - _apex.getX();
-    const double oy = ray.getOrigin().getY() - _apex.getY();
-    const double oz = ray.getOrigin().getZ() - _apex.getZ();
-    const double dx = ray.getDirection().getX();
-    const double dy = ray.getDirection().getY();
-    const double dz = ray.getDirection().getZ();
-    const double yBase = _apex.getY() + _height;
+    const double ox = localRay.getOrigin().getX();
+    const double oy = localRay.getOrigin().getY();
+    const double oz = localRay.getOrigin().getZ();
+    const double dx = localRay.getDirection().getX();
+    const double dy = localRay.getDirection().getY();
+    const double dz = localRay.getDirection().getZ();
     const double a = dx * dx + dz * dz - k2 * dy * dy;
     const double b = 2.0 * (ox * dx + oz * dz - k2 * oy * dy);
     const double c = ox * ox + oz * oz - k2 * oy * oy;
     double bestT = -1.0;
-    math::Vector3d bestN;
+    math::Vector3d bestLocalN;
 
     auto tryT = [&](double t) {
         if (!rayT.surrounds(t))
             return;
-        const double y = ray.getOrigin().getY() + t * dy;
-        if (y < _apex.getY() || y > yBase)
+        const double y = localRay.getOrigin().getY() + t * dy;
+        if (y < 0.0 || y > _height)
             return;
         if (bestT < 0.0 || t < bestT) {
             bestT = t;
-            const math::Point3d p = ray.at(t);
-            const double lx = p.getX() - _apex.getX();
-            const double ly = p.getY() - _apex.getY();
-            const double lz = p.getZ() - _apex.getZ();
-            bestN = math::Vector3dUtil::normalized({lx, -k2 * ly, lz});
+            const math::Point3d p = localRay.at(t);
+            bestLocalN = math::Vector3dUtil::normalized({p.getX(), -k2 * p.getY(), p.getZ()});
         }
     };
 
     if (std::abs(a) < 1e-8) {
-        if (std::abs(b) > 1e-8) tryT(-c / b);
+        if (std::abs(b) > 1e-8)
+            tryT(-c / b);
     } else {
         const double delta = b * b - 4.0 * a * c;
         if (delta >= 0.0) {
@@ -56,32 +69,46 @@ bool LimitedConeEntity::hit(const core::Ray &ray, const math::Interval &rayT, co
     }
 
     if (std::abs(dy) > 1e-8) {
-        const double t = (yBase - ray.getOrigin().getY()) / dy;
+        const double t = (_height - oy) / dy;
         if (rayT.surrounds(t)) {
-            const math::Point3d p = ray.at(t);
-            const double lx = p.getX() - _apex.getX();
-            const double lz = p.getZ() - _apex.getZ();
-            if (lx * lx + lz * lz <= _radius * _radius && (bestT < 0.0 || t < bestT)) {
+            const math::Point3d p = localRay.at(t);
+            if (p.getX() * p.getX() + p.getZ() * p.getZ() <= _radius * _radius && (bestT < 0.0 || t < bestT)) {
                 bestT = t;
-                bestN = {0.0, 1.0, 0.0};
+                bestLocalN = {0.0, 1.0, 0.0};
             }
         }
     }
     if (bestT < 0.0)
         return false;
-    result.t = bestT;
-    result.point = ray.at(bestT);
-    result.setFrontFace(ray, bestN);
+    const math::Point3d localHit = localRay.at(bestT);
+    result.point = _forwardTrans.transformPoint(localHit);
+    result.t = math::Vector3dUtil::length(result.point - ray.getOrigin());
+    result.setFrontFace(ray, math::Vector3dUtil::normalized(_normalMat.transformVector(bestLocalN)));
     result.material = _materialPtr;
     return true;
 }
 
 math::AABB LimitedConeEntity::getAABB() const noexcept
 {
-    const double yTop = _apex.getY() + _height;
-    return math::AABB{
-        .min = {_apex.getX() - _radius, _apex.getY(), _apex.getZ() - _radius},
-        .max = {_apex.getX() + _radius, yTop, _apex.getZ() + _radius}};
+    const math::Point3d corners[8] = {
+        _forwardTrans.transformPoint({-_radius, 0.0, -_radius}),
+        _forwardTrans.transformPoint({ _radius, 0.0, -_radius}),
+        _forwardTrans.transformPoint({-_radius, _height, -_radius}),
+        _forwardTrans.transformPoint({ _radius, _height, -_radius}),
+        _forwardTrans.transformPoint({-_radius, 0.0, _radius}),
+        _forwardTrans.transformPoint({ _radius, 0.0, _radius}),
+        _forwardTrans.transformPoint({-_radius, _height, _radius}),
+        _forwardTrans.transformPoint({ _radius, _height, _radius}),
+    };
+    double minX = corners[0].getX(), maxX = corners[0].getX();
+    double minY = corners[0].getY(), maxY = corners[0].getY();
+    double minZ = corners[0].getZ(), maxZ = corners[0].getZ();
+    for (int i = 1; i < 8; i++) {
+        minX = std::min(minX, corners[i].getX()); maxX = std::max(maxX, corners[i].getX());
+        minY = std::min(minY, corners[i].getY()); maxY = std::max(maxY, corners[i].getY());
+        minZ = std::min(minZ, corners[i].getZ()); maxZ = std::max(maxZ, corners[i].getZ());
+    }
+    return math::AABB{.min = {minX, minY, minZ}, .max = {maxX, maxY, maxZ}};
 }
 
 }

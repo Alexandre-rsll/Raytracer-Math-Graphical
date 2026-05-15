@@ -17,8 +17,7 @@ namespace primitivesPL {
             const math::Vector3d apex = core::SceneParser::buildVector3d(config, true, "apex");
 
             std::unique_ptr<core::IMaterial> mat = parser.buildMaterial(config, "material");
-            math::MatrixTransformation trans = core::SceneParser::buildMatrixTransformation(config, "transformations");
-
+            const math::MatrixTransformation trans = core::SceneParser::buildMatrixTransformation(config, "transformations");
             return std::make_unique<ConeEntity>(apex.toPoint(), std::make_unique<core::MaterialAccesser>(std::move(mat)), trans);
 
         } catch (const std::exception &e) {

@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2026
 ** raytracer
 ** File description:
-** LimitedLimitedConeEntityFactory
+** LimitedConeEntityFactory
 */
 
 #include "factory/LimitedConeEntityFactory.hpp"
@@ -15,11 +15,11 @@ namespace primitivesPL {
     {
         try {
             const math::Vector3d apex = core::SceneParser::buildVector3d(config, true, "apex");
-            double radius = core::SceneParser::buildDouble(config, "radius");
-            double height = core::SceneParser::buildDouble(config, "height");
+            const double radius = core::SceneParser::buildDouble(config, "radius");
+            const double height = core::SceneParser::buildDouble(config, "height");
 
             std::unique_ptr<core::IMaterial> ptr = parser.buildMaterial(config, "material");
-            math::MatrixTransformation trans = core::SceneParser::buildMatrixTransformation(config, "transformations");
+            const math::MatrixTransformation trans = core::SceneParser::buildMatrixTransformation(config, "transformations");
             return std::make_unique<LimitedConeEntity>(apex.toPoint(), radius, height, std::make_unique<core::MaterialAccesser>(std::move(ptr)), trans);
 
         } catch (const std::exception &e) {

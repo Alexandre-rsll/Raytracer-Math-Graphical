@@ -11,18 +11,32 @@
 
 namespace primitivesPL {
 
+LimitedCylinderEntity::LimitedCylinderEntity(
+    const math::Point3d &baseCenter,
+    double radius,
+    double height,
+    std::unique_ptr<core::MaterialAccesser> material,
+    math::MatrixTransformation trans) noexcept
+    : _radius(radius), _height(height),
+      _material(std::move(material)),
+      _materialPtr(_material->ptr())
+{
+    _forwardTrans = math::MatrixTransformation::translation(baseCenter.toVector()) * trans;
+    _invTrans = _forwardTrans.inverse();
+    _normalMat = _invTrans.transposed();
+}
+
 bool LimitedCylinderEntity::hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept
 {
-    const double ox = ray.getOrigin().getX() - _baseCenter.getX();
-    const double oy = ray.getOrigin().getY();
-    const double oz = ray.getOrigin().getZ() - _baseCenter.getZ();
-    const double dx = ray.getDirection().getX();
-    const double dy = ray.getDirection().getY();
-    const double dz = ray.getDirection().getZ();
-    const double yMin = _baseCenter.getY();
-    const double yMax = _baseCenter.getY() + _height;
+    const core::Ray localRay = _invTrans.transformRay(ray);
+    const double ox = localRay.getOrigin().getX();
+    const double oy = localRay.getOrigin().getY();
+    const double oz = localRay.getOrigin().getZ();
+    const double dx = localRay.getDirection().getX();
+    const double dy = localRay.getDirection().getY();
+    const double dz = localRay.getDirection().getZ();
     double bestT = -1.0;
-    math::Vector3d bestN;
+    math::Vector3d bestLocalN;
     const double a = dx * dx + dz * dz;
 
     if (std::abs(a) > 1e-8) {
@@ -37,43 +51,57 @@ bool LimitedCylinderEntity::hit(const core::Ray &ray, const math::Interval &rayT
                 if (!rayT.surrounds(t))
                     continue;
                 const double y = oy + t * dy;
-                if (y >= yMin && y <= yMax && (bestT < 0.0 || t < bestT)) {
+                if (y >= 0.0 && y <= _height && (bestT < 0.0 || t < bestT)) {
                     bestT = t;
-                    const math::Point3d p = ray.at(t);
-                    bestN = math::Vector3dUtil::normalized(
-                        {p.getX() - _baseCenter.getX(), 0.0, p.getZ() - _baseCenter.getZ()});
+                    const math::Point3d p = localRay.at(t);
+                    bestLocalN = math::Vector3dUtil::normalized({p.getX(), 0.0, p.getZ()});
                 }
             }
         }
     }
     if (std::abs(dy) > 1e-8) {
-        for (double capY : {yMin, yMax}) {
+        for (double capY : {0.0, _height}) {
             const double t = (capY - oy) / dy;
             if (!rayT.surrounds(t))
                 continue;
-            const math::Point3d p = ray.at(t);
-            const double lx = p.getX() - _baseCenter.getX();
-            const double lz = p.getZ() - _baseCenter.getZ();
-            if (lx * lx + lz * lz <= _radius * _radius && (bestT < 0.0 || t < bestT)) {
+            const math::Point3d p = localRay.at(t);
+            if (p.getX() * p.getX() + p.getZ() * p.getZ() <= _radius * _radius && (bestT < 0.0 || t < bestT)) {
                 bestT = t;
-                bestN = {0.0, capY > _baseCenter.getY() ? 1.0 : -1.0, 0.0};
+                bestLocalN = {0.0, capY > 0.0 ? 1.0 : -1.0, 0.0};
             }
         }
     }
     if (bestT < 0.0)
         return false;
-    result.t = bestT;
-    result.point = ray.at(bestT);
-    result.setFrontFace(ray, bestN);
+    const math::Point3d localHit = localRay.at(bestT);
+    result.point = _forwardTrans.transformPoint(localHit);
+    result.t = math::Vector3dUtil::length(result.point - ray.getOrigin());
+    result.setFrontFace(ray, math::Vector3dUtil::normalized(_normalMat.transformVector(bestLocalN)));
     result.material = _materialPtr;
     return true;
 }
 
 math::AABB LimitedCylinderEntity::getAABB() const noexcept
 {
-    return math::AABB{
-        .min = {_baseCenter.getX() - _radius, _baseCenter.getY(), _baseCenter.getZ() - _radius},
-        .max = {_baseCenter.getX() + _radius, _baseCenter.getY() + _height, _baseCenter.getZ() + _radius}};
+    const math::Point3d corners[8] = {
+        _forwardTrans.transformPoint({-_radius, 0.0, -_radius}),
+        _forwardTrans.transformPoint({ _radius, 0.0, -_radius}),
+        _forwardTrans.transformPoint({-_radius, _height, -_radius}),
+        _forwardTrans.transformPoint({ _radius, _height, -_radius}),
+        _forwardTrans.transformPoint({-_radius, 0.0, _radius}),
+        _forwardTrans.transformPoint({ _radius, 0.0, _radius}),
+        _forwardTrans.transformPoint({-_radius, _height, _radius}),
+        _forwardTrans.transformPoint({ _radius, _height, _radius}),
+    };
+    double minX = corners[0].getX(), maxX = corners[0].getX();
+    double minY = corners[0].getY(), maxY = corners[0].getY();
+    double minZ = corners[0].getZ(), maxZ = corners[0].getZ();
+    for (int i = 1; i < 8; i++) {
+        minX = std::min(minX, corners[i].getX()); maxX = std::max(maxX, corners[i].getX());
+        minY = std::min(minY, corners[i].getY()); maxY = std::max(maxY, corners[i].getY());
+        minZ = std::min(minZ, corners[i].getZ()); maxZ = std::max(maxZ, corners[i].getZ());
+    }
+    return math::AABB{.min = {minX, minY, minZ}, .max = {maxX, maxY, maxZ}};
 }
 
 }

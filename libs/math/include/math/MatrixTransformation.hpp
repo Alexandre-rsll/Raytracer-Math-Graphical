@@ -33,6 +33,7 @@ namespace math {
         [[nodiscard]] static MatrixTransformation rotationZ(double radians) noexcept;
         [[nodiscard]] MatrixTransformation operator*(const MatrixTransformation &other) const noexcept;
         [[nodiscard]] MatrixTransformation transposed() const noexcept;
+        [[nodiscard]] MatrixTransformation inverse() const noexcept;
 
         [[nodiscard]] Vector3d transformVector(const Vector3d &vector) const noexcept;
         [[nodiscard]] Point3d transformPoint(const Point3d &point) const noexcept;

@@ -12,12 +12,27 @@
 
 namespace primitivesPL {
 
+CylinderEntity::CylinderEntity(
+    const math::Point3d &center,
+    double radius,
+    std::unique_ptr<core::MaterialAccesser> material,
+    math::MatrixTransformation trans) noexcept
+    : _radius(radius),
+      _material(std::move(material)),
+      _materialPtr(_material->ptr())
+{
+    _forwardTrans = math::MatrixTransformation::translation(center.toVector()) * trans;
+    _invTrans = _forwardTrans.inverse();
+    _normalMat = _invTrans.transposed();
+}
+
 bool CylinderEntity::hit(const core::Ray &ray, const math::Interval &rayT, core::HitRecord &result) const noexcept
 {
-    const double ox = ray.getOrigin().getX() - _center.getX();
-    const double oz = ray.getOrigin().getZ() - _center.getZ();
-    const double dx = ray.getDirection().getX();
-    const double dz = ray.getDirection().getZ();
+    const core::Ray localRay = _invTrans.transformRay(ray);
+    const double ox = localRay.getOrigin().getX();
+    const double oz = localRay.getOrigin().getZ();
+    const double dx = localRay.getDirection().getX();
+    const double dz = localRay.getDirection().getZ();
     const double a = dx * dx + dz * dz;
 
     if (std::abs(a) < 1e-8)
@@ -38,11 +53,11 @@ bool CylinderEntity::hit(const core::Ray &ray, const math::Interval &rayT, core:
         if (!rayT.surrounds(t))
             return false;
     }
-    result.t = t;
-    result.point = ray.at(t);
-    const math::Vector3d outwardNormal = math::Vector3dUtil::normalized(
-        {result.point.getX() - _center.getX(), 0.0, result.point.getZ() - _center.getZ()});
-    result.setFrontFace(ray, outwardNormal);
+    const math::Point3d localHit = localRay.at(t);
+    result.point = _forwardTrans.transformPoint(localHit);
+    result.t = math::Vector3dUtil::length(result.point - ray.getOrigin());
+    const math::Vector3d localNormal = math::Vector3dUtil::normalized({localHit.getX(), 0.0, localHit.getZ()});
+    result.setFrontFace(ray, math::Vector3dUtil::normalized(_normalMat.transformVector(localNormal)));
     result.material = _materialPtr;
     return true;
 }
@@ -50,8 +65,8 @@ bool CylinderEntity::hit(const core::Ray &ray, const math::Interval &rayT, core:
 math::AABB CylinderEntity::getAABB() const noexcept
 {
     return math::AABB{
-        .min = {_center.getX() - _radius, -math::INFINITE, _center.getZ() - _radius},
-        .max = {_center.getX() + _radius, math::INFINITE, _center.getZ() + _radius}};
+        .min = {-math::INFINITE, -math::INFINITE, -math::INFINITE},
+        .max = { math::INFINITE, math::INFINITE, math::INFINITE}};
 }
 
 }
