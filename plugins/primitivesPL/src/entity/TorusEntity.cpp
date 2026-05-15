@@ -9,6 +9,7 @@
 
 #include "entity/TorusEntity.hpp"
 #include "math/PolySolver.hpp"
+#include "math/MathUtil.hpp"
 
 namespace primitivesPL {
 
@@ -77,6 +78,9 @@ bool TorusEntity::hit(const core::Ray &ray, const math::Interval &rayT, core::Hi
     }
     result.setFrontFace(ray, math::Vector3dUtil::normalized(_normalMat.transformVector(localNormal)));
     result.material = _materialPtr;
+    result.u = (std::atan2(lz, lx) + math::PI) / (2.0 * math::PI);
+    const double rho2 = std::sqrt(lx * lx + lz * lz);
+    result.v = (std::atan2(ly, rho2 - R) + math::PI) / (2.0 * math::PI);
     return true;
 }
 

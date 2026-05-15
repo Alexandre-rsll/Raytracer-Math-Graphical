@@ -26,6 +26,13 @@ bool PlaneEntity::hit(const core::Ray &ray, const math::Interval &rayT, core::Hi
     result.point = ray.at(t);
     result.setFrontFace(ray, _normal);
     result.material = _materialPtr;
+    const math::Vector3d up = (std::abs(_normal.getY()) < 0.9)
+        ? math::Vector3d(0.0, 1.0, 0.0)
+        : math::Vector3d(1.0, 0.0, 0.0);
+    const math::Vector3d tangent = math::Vector3dUtil::normalized(_normal.cross(up));
+    const math::Vector3d bitangent = _normal.cross(tangent);
+    result.u = result.point.toVector().dot(tangent);
+    result.v = result.point.toVector().dot(bitangent);
     return true;
 }
 

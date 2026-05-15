@@ -8,6 +8,7 @@
 #include <cmath>
 
 #include "entity/LimitedCylinderEntity.hpp"
+#include "math/MathUtil.hpp"
 
 namespace primitivesPL {
 
@@ -78,6 +79,8 @@ bool LimitedCylinderEntity::hit(const core::Ray &ray, const math::Interval &rayT
     result.t = math::Vector3dUtil::length(result.point - ray.getOrigin());
     result.setFrontFace(ray, math::Vector3dUtil::normalized(_normalMat.transformVector(bestLocalN)));
     result.material = _materialPtr;
+    result.u = (std::atan2(localHit.getZ(), localHit.getX()) + math::PI) / (2.0 * math::PI);
+    result.v = localHit.getY() / _height;
     return true;
 }
 

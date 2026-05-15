@@ -8,6 +8,7 @@
 #include <cmath>
 
 #include "entity/SphereEntity.hpp"
+#include "math/MathUtil.hpp"
 
 namespace primitivesPL {
 
@@ -45,6 +46,10 @@ namespace primitivesPL {
 
         result.setFrontFace(ray, outwardNormal);
         result.material = _materialPtr;
+        const double theta = std::acos(-outwardNormal.getY());
+        const double phi = std::atan2(-outwardNormal.getZ(), outwardNormal.getX()) + math::PI;
+        result.u = phi / (2.0 * math::PI);
+        result.v = theta / math::PI;
         return true;
     }
 

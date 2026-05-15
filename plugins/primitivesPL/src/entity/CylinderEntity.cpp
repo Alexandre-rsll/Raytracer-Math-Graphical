@@ -9,6 +9,7 @@
 
 #include "entity/CylinderEntity.hpp"
 #include "math/MathUtil.hpp"
+#include "math/Vector3X.hpp"
 
 namespace primitivesPL {
 
@@ -59,6 +60,8 @@ bool CylinderEntity::hit(const core::Ray &ray, const math::Interval &rayT, core:
     const math::Vector3d localNormal = math::Vector3dUtil::normalized({localHit.getX(), 0.0, localHit.getZ()});
     result.setFrontFace(ray, math::Vector3dUtil::normalized(_normalMat.transformVector(localNormal)));
     result.material = _materialPtr;
+    result.u = (std::atan2(localHit.getZ(), localHit.getX()) + math::PI) / (2.0 * math::PI);
+    result.v = localHit.getY();
     return true;
 }
 
