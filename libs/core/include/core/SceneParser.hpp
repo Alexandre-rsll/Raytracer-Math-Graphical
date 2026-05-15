@@ -39,6 +39,7 @@ namespace core {
 
         [[nodiscard]] static Camera buildCamera(const libconfig::Setting &config, const std::string &key = "");
         [[nodiscard]] static math::MatrixTransformation buildMatrixTransformation(const libconfig::Setting &config, const std::string &key = "");
+        static void rectifyVector(math::Vector3d &vector);
         [[nodiscard]] static math::Vector3d buildVector3d(const libconfig::Setting &config, bool isComplete, const std::string &key = "");
         [[nodiscard]] static double buildDouble(const libconfig::Setting &config, const std::string &key = "", bool optional = false);
         [[nodiscard]] static const libconfig::Setting &getSetting(const libconfig::Setting &config, const std::string &key);
