@@ -8,6 +8,7 @@
     #define RAYTRACER_FLATMATERIAL_HPP
 
     #include "core/IMaterial.hpp"
+    #include "core/ITexture.hpp"
 
 namespace materialsPL {
 

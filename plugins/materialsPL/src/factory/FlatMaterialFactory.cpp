@@ -15,8 +15,8 @@ namespace materialsPL {
     std::unique_ptr<core::IMaterial> FlatMaterialFactory::build(core::SceneParser &parser, const libconfig::Setting &config) const
     {
         try {
-            std::unique_ptr<core::ITexture> texture = parser.buildTexture(config, "texture");
-            return std::make_unique<FlatMaterial>(std::make_unique<core::TextureAccesser>(std::move(texture)));
+            auto texture = parser.buildTexture(config, "texture");
+            return std::make_unique<FlatMaterial>(std::move(texture));
         } catch (const std::exception &e) {
             throw FlatMaterialFactoryException("Impossible to build FlatColor", e);
         }

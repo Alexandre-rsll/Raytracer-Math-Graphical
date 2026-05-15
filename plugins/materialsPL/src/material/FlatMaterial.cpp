@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "core/ITexture.hpp"
 #include "core/helper/VectorHelper.hpp"
 
 namespace materialsPL {

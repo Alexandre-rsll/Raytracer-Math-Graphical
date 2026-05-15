@@ -35,22 +35,45 @@ namespace core {
         }
     }
 
-    [[nodiscard]] std::unique_ptr<ITexture> SceneParser::buildTexture(const libconfig::Setting &config, const std::string &key)
+    std::unique_ptr<TextureAccesser> SceneParser::buildTexture(
+        const libconfig::Setting &config,
+        const std::string &key)
     {
         try {
-            auto &conf = key.empty() ? config : getSetting(config, key);
+            const auto &conf = key.empty() ? config : getSetting(config, key);
 
-            if (!conf.exists("name")) {
-                throw SceneParserException("Invalid Texture without 'name' key");
+            if (conf.getType() == libconfig::Setting::TypeString) {
+                const std::string name = conf;
+
+                auto it = _textures.find(name);
+                if (it == _textures.end())
+                    throw SceneParserException("Texture reference \"" + name + "\" does not exist");
+
+                return std::make_unique<TextureAccesser>(it->second);
             }
+
+            if (!conf.exists("name"))
+                throw SceneParserException("Invalid Texture without 'name' key");
+
             const std::string &name = conf.lookup("name");
 
-            if (!_registries.getTextureFactoryRegistry().haveInRegistry(name)) {
+            if (!_registries.getTextureFactoryRegistry().haveInRegistry(name))
                 throw SceneParserException("Texture \"" + name + "\" does not exist");
-            }
-            return _registries.getTextureFactoryRegistry().get(name).build(*this, conf);
+
+            auto texture = _registries
+                .getTextureFactoryRegistry()
+                .get(name)
+                .build(*this, conf);
+
+            return std::make_unique<TextureAccesser>(std::move(texture));
         } catch (const std::exception &e) {
-            throw SceneParserException("Impossible to parse Texture at '" + config.getPath() + (key.empty() ? "" : "." + key) +"'", e);
+            throw SceneParserException(
+                "Impossible to parse Texture at '" +
+                config.getPath() +
+                (key.empty() ? "" : "." + key) +
+                "'",
+                e
+            );
         }
     }
 
@@ -62,45 +85,96 @@ namespace core {
         builder.setAmbient(buildColor(config, "ambient"));
         builder.setBgColor(buildColor(config, "bg_color"));
 
+        parseTextures(config, builder);
+        parseMaterials(config, builder);
+
         if (!config.exists("entities")) {
             throw SceneParserException("No entities found");
         }
+
         const libconfig::Setting &entities = config.lookup("entities");
 
         if (!entities.isList()) {
             throw SceneParserException("'entities' is not a list");
         }
 
-
-        for (libconfig::SettingConstIterator it(entities); it!=entities.end(); ++it) {
-            const libconfig::Setting &entity = *it;
-
+        for (libconfig::SettingConstIterator it(entities); it != entities.end(); ++it) {
             try {
-                builder.addEntity(std::move(buildEntity(entity)));
+                builder.addEntity(buildEntity(*it));
             } catch (const std::exception &e) {
                 _logger.warning() << e.what() << " (skipped)" << std::endl;
             }
         }
 
         if (!config.exists("lights")) {
-            throw SceneParserException("No entities found");
+            throw SceneParserException("No lights found");
         }
+
         const libconfig::Setting &lights = config.lookup("lights");
 
         if (!lights.isList()) {
             throw SceneParserException("'lights' is not a list");
         }
 
-        for (libconfig::SettingConstIterator it(lights); it!=lights.end(); ++it) {
-            const libconfig::Setting &light = *it;
-
+        for (libconfig::SettingConstIterator it(lights); it != lights.end(); ++it) {
             try {
-                builder.addLight(std::move(buildLight(light)));
+                builder.addLight(buildLight(*it));
             } catch (const std::exception &e) {
                 _logger.warning() << e.what() << " (skipped)" << std::endl;
             }
         }
+
         return builder.buildUnique();
+    }
+
+    void SceneParser::parseTextures(const libconfig::Setting &config, SceneBuilder &builder)
+    {
+        if (!config.exists("textures"))
+            return;
+
+        const libconfig::Setting &textures = config.lookup("textures");
+
+        if (!textures.isGroup())
+            throw SceneParserException("'textures' must be a group");
+
+        for (int i = 0; i < textures.getLength(); ++i) {
+            const libconfig::Setting &textureConf = textures[i];
+            const std::string key = textureConf.getName();
+
+            auto accesser = buildTexture(textureConf);
+            const ITexture *ptr = accesser->ptr();
+
+            if (!ptr)
+                throw SceneParserException("Texture '" + key + "' is null");
+
+            builder.addTexture(std::move(accesser));
+            _textures[key] = ptr;
+        }
+    }
+
+    void SceneParser::parseMaterials(const libconfig::Setting &config, SceneBuilder &builder)
+    {
+        if (!config.exists("materials"))
+            return;
+
+        const libconfig::Setting &materials = config.lookup("materials");
+
+        if (!materials.isGroup())
+            throw SceneParserException("'materials' must be a group");
+
+        for (int i = 0; i < materials.getLength(); ++i) {
+            const libconfig::Setting &materialConf = materials[i];
+            const std::string key = materialConf.getName();
+
+            auto accesser = buildMaterial(materialConf);
+            const IMaterial *ptr = accesser->ptr();
+
+            if (!ptr)
+                throw SceneParserException("Material '" + key + "' is null");
+
+            builder.addMaterial(std::move(accesser));
+            _materials[key] = ptr;
+        }
     }
 
     [[nodiscard]] std::unique_ptr<ILight> SceneParser::buildLight(const libconfig::Setting &config)
@@ -121,22 +195,45 @@ namespace core {
         }
     }
 
-    [[nodiscard]] std::unique_ptr<IMaterial> SceneParser::buildMaterial(const libconfig::Setting &config, const std::string &key)
+    std::unique_ptr<MaterialAccesser> SceneParser::buildMaterial(
+        const libconfig::Setting &config,
+        const std::string &key)
     {
         try {
-            auto &conf = key.empty() ? config : getSetting(config, key);
+            const auto &conf = key.empty() ? config : getSetting(config, key);
 
-            if (!conf.exists("name")) {
-                throw SceneParserException("Invalid entity without 'name' key");
+            if (conf.getType() == libconfig::Setting::TypeString) {
+                const std::string name = conf;
+
+                auto it = _materials.find(name);
+                if (it == _materials.end())
+                    throw SceneParserException("Material reference \"" + name + "\" does not exist");
+
+                return std::make_unique<MaterialAccesser>(it->second);
             }
+
+            if (!conf.exists("name"))
+                throw SceneParserException("Invalid Material without 'name' key");
+
             const std::string &name = conf.lookup("name");
 
-            if (!_registries.getMaterialFactoryRegistry().haveInRegistry(name)) {
+            if (!_registries.getMaterialFactoryRegistry().haveInRegistry(name))
                 throw SceneParserException("Material \"" + name + "\" does not exist");
-            }
-            return _registries.getMaterialFactoryRegistry().get(name).build(*this, conf);
+
+            auto material = _registries
+                .getMaterialFactoryRegistry()
+                .get(name)
+                .build(*this, conf);
+
+            return std::make_unique<MaterialAccesser>(std::move(material));
         } catch (const std::exception &e) {
-            throw SceneParserException("Impossible to parse Material at '" + config.getPath() + (key.empty() ? "" : "." + key) +"'", e);
+            throw SceneParserException(
+                "Impossible to parse Material at '" +
+                config.getPath() +
+                (key.empty() ? "" : "." + key) +
+                "'",
+                e
+            );
         }
     }
 

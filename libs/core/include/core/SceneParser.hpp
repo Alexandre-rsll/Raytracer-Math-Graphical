@@ -8,6 +8,7 @@
 #ifndef RAYTRACER_SCENEPARSER_HPP
     #define RAYTRACER_SCENEPARSER_HPP
 
+    #include <unordered_map>
     #include "core/Color.hpp"
     #include "core/ILight.hpp"
     #include "core/ISceneParserRegistries.hpp"
@@ -34,8 +35,15 @@ namespace core {
 
         [[nodiscard]] std::unique_ptr<IEntity> buildEntity(const libconfig::Setting &config);
         [[nodiscard]] std::unique_ptr<ILight> buildLight(const libconfig::Setting &config);
-        [[nodiscard]] std::unique_ptr<IMaterial> buildMaterial(const libconfig::Setting &config, const std::string &key = "");
-        [[nodiscard]] std::unique_ptr<ITexture> buildTexture(const libconfig::Setting &config, const std::string &key = "");
+        [[nodiscard]] std::unique_ptr<MaterialAccesser> buildMaterial(
+            const libconfig::Setting &config,
+            const std::string &key = ""
+        );
+
+        [[nodiscard]] std::unique_ptr<TextureAccesser> buildTexture(
+            const libconfig::Setting &config,
+            const std::string &key = ""
+        );
 
         [[nodiscard]] static Camera buildCamera(const libconfig::Setting &config, const std::string &key = "");
         [[nodiscard]] static math::MatrixTransformation buildMatrixTransformation(const libconfig::Setting &config, const std::string &key = "");
@@ -46,6 +54,11 @@ namespace core {
         [[nodiscard]] static Color buildColor(const libconfig::Setting &config, const std::string &key);
 
     private:
+        void parseTextures(const libconfig::Setting &config, SceneBuilder &builder);
+        void parseMaterials(const libconfig::Setting &config, SceneBuilder &builder);
+
+        std::unordered_map<std::string, const IMaterial *> _materials;
+        std::unordered_map<std::string, const ITexture *> _textures;
         const ISceneParserRegistries &_registries;
         logger::Logger _logger;
     };

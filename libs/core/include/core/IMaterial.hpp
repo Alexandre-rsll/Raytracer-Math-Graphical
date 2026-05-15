@@ -10,7 +10,6 @@
 
 #include "TAccesser.hpp"
     #include "core/Color.hpp"
-    #include "core/ITexture.hpp"
     #include "core/Ray.hpp"
 
 namespace core {
