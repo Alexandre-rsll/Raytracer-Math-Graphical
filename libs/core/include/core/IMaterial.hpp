@@ -8,8 +8,10 @@
 #ifndef RAYTRACER_IMATERIAL_HPP
     #define RAYTRACER_IMATERIAL_HPP
 
-    #include "core/Ray.hpp"
+#include "TAccesser.hpp"
     #include "core/Color.hpp"
+    #include "core/ITexture.hpp"
+    #include "core/Ray.hpp"
 
 namespace core {
 
@@ -69,6 +71,7 @@ namespace core {
         }
     };
 
+    using MaterialAccesser = TAccesser<IMaterial>;
 }
 
 #endif //RAYTRACER_IMATERIAL_HPP

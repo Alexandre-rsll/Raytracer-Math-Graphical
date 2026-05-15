@@ -5,7 +5,7 @@
 ** FlatColorMaterial
 */
 
-#include "material/FlatColorMaterial.hpp"
+#include "material/FlatMaterial.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -14,11 +14,11 @@
 
 namespace materialsPL {
 
-    FlatColorMaterial::FlatColorMaterial(const core::Color &color)
-        : _albedo(color)
+    FlatMaterial::FlatMaterial(std::unique_ptr<core::TextureAccesser> textureAccesser)
+        : _textureAccesser(std::move(textureAccesser)), _texturePtr(_textureAccesser->ptr())
     {}
 
-    core::Color FlatColorMaterial::emitted(
+    core::Color FlatMaterial::emitted(
         const core::HitRecord &hit
     ) const
     {
@@ -26,7 +26,7 @@ namespace materialsPL {
         return core::Color{0.0, 0.0, 0.0};
     }
 
-    bool FlatColorMaterial::scatter(
+    bool FlatMaterial::scatter(
         const core::MaterialContext &ctx,
         core::MaterialSample &sample
     ) const
@@ -46,7 +46,7 @@ namespace materialsPL {
             direction
         );
 
-        sample.attenuation = _albedo;
+        sample.attenuation = _texturePtr->getColor(ctx.hit.u, ctx.hit.v);
         sample.pdf = std::max(0.0, normal.dot(direction)) / M_PI;
         sample.scattered = true;
         sample.isSpecular = false;
@@ -54,7 +54,7 @@ namespace materialsPL {
         return true;
     }
 
-    core::Color FlatColorMaterial::evaluate(
+    core::Color FlatMaterial::evaluate(
         const core::MaterialContext &ctx,
         const math::Vector3d &outDir
     ) const
@@ -67,10 +67,10 @@ namespace materialsPL {
 
         const double cosTheta = std::max(0.0, n.dot(l));
 
-        return _albedo * (cosTheta / M_PI);
+        return _texturePtr->getColor(ctx.hit.u, ctx.hit.v) * (cosTheta / M_PI);
     }
 
-    double FlatColorMaterial::pdf(
+    double FlatMaterial::pdf(
         const core::MaterialContext &ctx,
         const math::Vector3d &outDir
     ) const

@@ -40,6 +40,8 @@ namespace core {
         [[nodiscard]] LightFactoryRegistry &getLightFactory() noexcept  override { return _lightFactoryRegistry; };
         [[nodiscard]] const MaterialFactoryRegistry &getMaterialFactoryRegistry() const noexcept override { return _materialFactoryRegistry; }
         [[nodiscard]] MaterialFactoryRegistry &getMaterialFactoryRegistry() noexcept override { return _materialFactoryRegistry; }
+        [[nodiscard]] const TextureFactoryRegistry &getTextureFactoryRegistry() const noexcept override { return _textureFactoryRegistry; }
+        [[nodiscard]] TextureFactoryRegistry &getTextureFactoryRegistry() noexcept override { return _textureFactoryRegistry; }
 
         void clear()
         {
@@ -47,6 +49,7 @@ namespace core {
             _rendererRegistry.clear();
             _lightFactoryRegistry.clear();
             _materialFactoryRegistry.clear();
+            _textureFactoryRegistry.clear();
         }
 
     private:
@@ -54,6 +57,7 @@ namespace core {
         RendererRegistry _rendererRegistry;
         LightFactoryRegistry _lightFactoryRegistry;
         MaterialFactoryRegistry _materialFactoryRegistry;
+        TextureFactoryRegistry _textureFactoryRegistry;
 
         logger::Logger _logger;
     };

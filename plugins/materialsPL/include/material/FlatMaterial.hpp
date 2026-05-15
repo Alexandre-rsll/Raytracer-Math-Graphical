@@ -2,20 +2,20 @@
 ** EPITECH PROJECT, 2026
 ** raytracer
 ** File description:
-** FlatColorMaterial
+** FlatMaterial
 */
-#ifndef RAYTRACER_FLATCOLORMATERIAL_HPP
-#define RAYTRACER_FLATCOLORMATERIAL_HPP
+#ifndef RAYTRACER_FLATMATERIAL_HPP
+    #define RAYTRACER_FLATMATERIAL_HPP
 
-#include "core/IMaterial.hpp"
+    #include "core/IMaterial.hpp"
 
 namespace materialsPL {
 
-    class FlatColorMaterial : public core::IMaterial {
+    class FlatMaterial : public core::IMaterial {
     public:
-        explicit FlatColorMaterial(const core::Color &color);
+        explicit FlatMaterial(std::unique_ptr<core::TextureAccesser> textureAccesser);
 
-        ~FlatColorMaterial() override = default;
+        ~FlatMaterial() override = default;
 
         [[nodiscard]]
         core::Color emitted(const core::HitRecord &hit) const override;
@@ -39,9 +39,10 @@ namespace materialsPL {
         ) const override;
 
     private:
-        core::Color _albedo;
+        std::unique_ptr<core::TextureAccesser> _textureAccesser;
+        const core::ITexture *_texturePtr;
     };
 
 }
 
-#endif // RAYTRACER_FLATCOLORMATERIAL_HPP
+#endif // RAYTRACER_FLATMATERIAL_HPP
