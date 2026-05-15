@@ -8,6 +8,7 @@
 #include "MaterialsPlugin.hpp"
 
 #include "factory/FlatMaterialFactory.hpp"
+#include "factory/GlassMaterialFactory.hpp"
 #include "factory/MirrorMaterialFactory.hpp"
 #include "factory/TransparentMaterialFactory.hpp"
 
@@ -24,6 +25,7 @@ namespace materialsPL {
         registries.getMaterialFactoryRegistry().addToRegistry("flat", std::make_unique<FlatMaterialFactory>());
         registries.getMaterialFactoryRegistry().addToRegistry("transparent", std::make_unique<TransparentMaterialFactory>());
         registries.getMaterialFactoryRegistry().addToRegistry("mirror", std::make_unique<MirrorMaterialFactory>());
+        registries.getMaterialFactoryRegistry().addToRegistry("glass", std::make_unique<GlassMaterialFactory>());
     }
 
     void MaterialsPlugin::start(core::IEngineAPI &api) {}

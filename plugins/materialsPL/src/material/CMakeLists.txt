@@ -3,4 +3,5 @@ target_sources(${PROJECT_NAME}
         FlatMaterial.cpp
         MirrorMaterial.cpp
         TransparentMaterial.cpp
+        GlassMaterial.cpp
 )
