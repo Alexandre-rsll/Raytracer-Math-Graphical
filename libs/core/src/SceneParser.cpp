@@ -205,12 +205,21 @@ namespace core {
                 matrixR = matrixR * math::MatrixTransformation::rotationY(rotation.getY());
                 matrixR = matrixR * math::MatrixTransformation::rotationZ(rotation.getZ());
             }
-            math::MatrixTransformation matrixS;
+            math::MatrixTransformation matrixScale;
             if (conf.exists("scale")) {
                 const math::Vector3d scale = buildVector3d(conf, true, "scale");
                 matrixS = math::MatrixTransformation::scale(scale);
+                matrixScale = math::MatrixTransformation::scale(scale);
             }
-            transformation = matrixT * matrixR * matrixS;
+            math::MatrixTransformation matrixShear;
+            if (conf.exists("shear")) {
+                auto &shear = getSetting(config, "shear");
+                const math::Vector3d vx = buildVector3d(shear, true, "vx");
+                const math::Vector3d vy = buildVector3d(shear, true, "vy");
+                const math::Vector3d vz = buildVector3d(shear, true, "vz");
+                matrixShear = math::MatrixTransformation::shear(vx, vy, vz);
+            }
+            transformation = matrixT * matrixR * matrixScale * matrixShear;
         } catch (const std::exception &e) {
             throw SceneParserException("Impossible to create Matrix Transformation at '" + conf.getPath() + "'", e);
         }
