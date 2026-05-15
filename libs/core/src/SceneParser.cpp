@@ -184,6 +184,16 @@ namespace core {
         return v;
     }
 
+    void SceneParser::rectifyVector(math::Vector3d &vector)
+    {
+        if (vector.getX() == 0)
+            vector.setX(1);
+        if (vector.getY() == 0)
+            vector.setY(1);
+        if (vector.getZ() == 0)
+            vector.setZ(1);
+    }
+
     [[nodiscard]] math::MatrixTransformation SceneParser::buildMatrixTransformation(const libconfig::Setting &config, const std::string &key)
     {
         math::MatrixTransformation transformation;
@@ -207,8 +217,8 @@ namespace core {
             }
             math::MatrixTransformation matrixScale;
             if (conf.exists("scale")) {
-                const math::Vector3d scale = buildVector3d(conf, true, "scale");
-                matrixS = math::MatrixTransformation::scale(scale);
+                math::Vector3d scale = buildVector3d(conf, true, "scale");
+                rectifyVector(scale);
                 matrixScale = math::MatrixTransformation::scale(scale);
             }
             math::MatrixTransformation matrixShear;
