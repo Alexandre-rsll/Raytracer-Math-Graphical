@@ -41,6 +41,7 @@ namespace core {
 
         builder.setCamera(buildCamera(config, "camera"));
         builder.setAmbient(buildColor(config, "ambient"));
+        builder.setBgColor(buildColor(config, "bg_color"));
 
         if (!config.exists("entities")) {
             throw SceneParserException("No entities found");

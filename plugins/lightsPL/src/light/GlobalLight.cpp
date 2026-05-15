@@ -15,7 +15,7 @@ namespace lightsPL {
         const math::Vector3d &direction,
         const core::Color &color
     )
-        : _directionToLight(math::Vector3dUtil::normalized(direction)),
+        : _directionToLight(-math::Vector3dUtil::normalized(direction)),
           _radiance(color)
     {}
 

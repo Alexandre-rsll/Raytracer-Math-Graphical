@@ -12,6 +12,7 @@
     #include <utility>
     #include <vector>
 
+    #include "core/BVH.hpp"
     #include "core/Camera.hpp"
     #include "core/IEntity.hpp"
     #include "core/ILight.hpp"
@@ -25,11 +26,14 @@ namespace core {
             const Camera &camera,
              std::vector<std::unique_ptr<IEntity>> entities,
              std::vector<std::unique_ptr<ILight>> lights,
+             const Color &bgColor = Color(),
              const Color &ambient = Color()) :
         _camera(camera),
         _entities(std::move(entities)),
         _lights(std::move(lights)),
-        _ambient(ambient) {}
+        _bgColor(bgColor),
+        _ambient(ambient),
+        _bvh(_entities) {}
 
         ~Scene() = default;
 
@@ -37,14 +41,18 @@ namespace core {
         [[nodiscard]] const std::vector<std::unique_ptr<IEntity>> &getEntities() const { return _entities; }
         [[nodiscard]] const std::vector<std::unique_ptr<ILight>> &getLights() const { return _lights; }
         [[nodiscard]] Color getAmbient() const { return _ambient; }
+        [[nodiscard]] Color getBgColor() const { return _bgColor; }
 
         [[nodiscard]] bool hit(const Ray &ray, const math::Interval &interval, HitRecord &result) const noexcept;
+        [[nodiscard]] bool hitLinear(const Ray &ray, const math::Interval &interval, HitRecord &result) const noexcept;
 
     private:
         Camera _camera;
         std::vector<std::unique_ptr<IEntity>> _entities;
         std::vector<std::unique_ptr<ILight>> _lights;
         Color _ambient;
+        BVH _bvh;
+        Color _bgColor;
     };
 
     class SceneBuilder {
@@ -76,6 +84,12 @@ namespace core {
             return *this;
         }
 
+        SceneBuilder &setBgColor(Color bgColor)
+        {
+            _bgColor = bgColor;
+            return *this;
+        }
+
         Scene build()
         {
             return Scene(_camera, std::move(_entities), std::move(_lights), _ambient);
@@ -91,6 +105,7 @@ namespace core {
         std::vector<std::unique_ptr<IEntity>> _entities;
         std::vector<std::unique_ptr<ILight>> _lights;
         Color _ambient;
+        Color _bgColor;
     };
 }
 
