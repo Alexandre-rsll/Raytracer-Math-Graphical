@@ -7,6 +7,8 @@
 
 #include "math/MatrixTransformation.hpp"
 
+#include "math/MathUtil.hpp"
+
 namespace math {
     MatrixTransformation::MatrixTransformation() noexcept : _values{}
     {
@@ -53,9 +55,10 @@ namespace math {
         return matrix;
     }
 
-    MatrixTransformation MatrixTransformation::rotationX(const double radians) noexcept
+    MatrixTransformation MatrixTransformation::rotationX(const double deg) noexcept
     {
         MatrixTransformation matrix;
+        double radians = MathUtil::degToRad(deg);
         const double c = std::cos(radians);
         const double s = std::sin(radians);
 
@@ -66,9 +69,10 @@ namespace math {
         return matrix;
     }
 
-    MatrixTransformation MatrixTransformation::rotationY(const double radians) noexcept
+    MatrixTransformation MatrixTransformation::rotationY(const double deg) noexcept
     {
         MatrixTransformation matrix;
+        double radians = MathUtil::degToRad(deg);
         const double c = std::cos(radians);
         const double s = std::sin(radians);
 
@@ -79,9 +83,10 @@ namespace math {
         return matrix;
     }
 
-    MatrixTransformation MatrixTransformation::rotationZ(const double radians) noexcept
+    MatrixTransformation MatrixTransformation::rotationZ(const double deg) noexcept
     {
         MatrixTransformation matrix;
+        double radians = MathUtil::degToRad(deg);
         const double c = std::cos(radians);
         const double s = std::sin(radians);
 
