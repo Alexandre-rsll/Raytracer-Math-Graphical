@@ -1,209 +1,306 @@
 @startuml Raytracer
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 40
+hide empty members
 
-class LevelPower <<using std::uint32_t>>
+package core {
+    interface IPlugin {
+        +initialize(CLIManager&)
+        +load(Registries&)
+        +start(IEngineAPI&)
+        +stop()
+        +waitEnd()
+        +isFinished() : bool
+        +getName() : const string&
+    }
 
-Level ..> LevelPower
-class Level {
-    +Level(std::string name, LevelPower levelPower);
-    +Level(std::string name, LevelPower levelPower, LogColor color);
+    interface IEngineAPI {
+        +getCLIManager() : const CLIManager&
+        +getRegistries() : Registries&
+        +getCanva() : Canva&
+        +getScene() : const Scene&
+        +runOnMainThread(function<void()>) : future<void>
+    }
 
-    +const std::string &getName() const;
-    +LevelPower getLevelPower() const;
-    +const std::optional<LogColor> &getColor() const;
+    class CoreEngine {
+        +initialize(const vector<string>& params) : bool
+        +loadPlugins(const string& folderPath)
+        +startPlugins()
+        +waitPlugins()
+        +run()
+        +processMainThreadTasks()
+    }
+    IEngineAPI <|.. CoreEngine
+
+    abstract class APluginLibrary {
+        +load(const string& path)
+        +unload()
+        +getInstance() : IPlugin&
+        #{abstract} _getSymbol(const string&) : void*
+        #{abstract} _loadLibrary(const string&)
+        #{abstract} _unloadLibrary()
+    }
+    class UnixPluginLibrary
+    class WindowsPluginLibrary
+    class PluginLibraryFactory
+    APluginLibrary <|-- UnixPluginLibrary
+    APluginLibrary <|-- WindowsPluginLibrary
+    PluginLibraryFactory ..> APluginLibrary
+    APluginLibrary ..> IPlugin
+    note bottom of UnixPluginLibrary
+    dlopen / dlsym on
+    the "buildInstance" symbol
+    end note
+
+    class "Registry<T>" as Registry {
+        +addToRegistry(const string& name, unique_ptr<T>)
+        +get(const string& name) : const T&
+        +haveInRegistry(const string& name) : bool
+        +clear()
+    }
+
+    interface ISceneParserRegistries {
+        +getEntityFactoryRegistry() : Registry<IEntityFactory>&
+        +getMaterialFactoryRegistry() : Registry<IMaterialFactory>&
+        +getLightFactory() : Registry<ILightFactory>&
+        +getTextureFactoryRegistry() : Registry<ITextureFactory>&
+    }
+
+    class Registries {
+        +getRendererRegistry() : Registry<IRenderer>&
+        +clear()
+    }
+    ISceneParserRegistries <|.. Registries
+    Registries *-- Registry
+
+    class SceneParser {
+        +buildScene(const string& file) : unique_ptr<Scene>
+        +buildEntity(const Setting&) : unique_ptr<IEntity>
+        +buildLight(const Setting&) : unique_ptr<ILight>
+        +{static} buildCamera(const Setting&, const string&) : Camera
+        +{static} buildMatrixTransformation(const Setting&, const string&) : MatrixTransformation
+    }
+    note right of SceneParser
+    Looks factories up by name:
+    <i>name = "sphere"</i> uses the factory
+    registered as "sphere". It knows no
+    concrete entity, material, light or texture.
+    end note
+    SceneParser ..> ISceneParserRegistries
+
+    CoreEngine *-- Registries
+    CoreEngine *-- SceneParser
+    CoreEngine o-- APluginLibrary
+    IPlugin ..> IEngineAPI
+    IPlugin ..> Registries
+
+    interface IEntityFactory {
+        +build(SceneParser&, const Setting&) : unique_ptr<IEntity>
+    }
+    interface IMaterialFactory {
+        +build(SceneParser&, const Setting&) : unique_ptr<IMaterial>
+    }
+    interface ILightFactory {
+        +build(SceneParser&, const Setting&) : unique_ptr<ILight>
+    }
+    interface ITextureFactory {
+        +build(SceneParser&, const Setting&) : unique_ptr<ITexture>
+    }
+
+    interface IEntity {
+        +hit(const Ray&, const Interval&, HitRecord&) : bool
+        +getAABB() : AABB
+    }
+    interface IMaterial {
+        +scatter(const MaterialContext&, MaterialSample&) : bool
+        +evaluate(const MaterialContext&, const Vector3d& outDir) : Color
+        +pdf(const MaterialContext&, const Vector3d& outDir) : double
+        +emitted(const HitRecord&) : Color
+        +isTransparent() : bool
+        +transparencyColor(const HitRecord&) : Color
+    }
+    interface ILight {
+        +sample(const Point3d&, LightSample&) : bool
+    }
+    interface ITexture {
+        +getColor(double u, double v) : Color
+    }
+    IEntityFactory ..> IEntity
+    IMaterialFactory ..> IMaterial
+    ILightFactory ..> ILight
+    ITextureFactory ..> ITexture
+
+    class Scene {
+        +getCamera() : const Camera&
+        +getEntities() : const vector<unique_ptr<IEntity>>&
+        +getLights() : const vector<unique_ptr<ILight>>&
+        +getAmbient() : Color
+        +getBgColor() : Color
+        +hit(const Ray&, const Interval&, HitRecord&) : bool
+    }
+    class BVH {
+        +BVH(const vector<unique_ptr<IEntity>>&)
+        +hit(const Ray&, const Interval&, HitRecord&) : bool
+    }
+    class Camera {
+        +getRay(double u, double v) : Ray
+        +getOrigin() : Point3d
+        +getDirection() : Vector3d
+        +getFovDeg() : double
+        +getRollDeg() : double
+        +getAspectRatio() : double
+    }
+    SceneParser ..> Scene
+    Scene *-- Camera
+    Scene *-- BVH
+    Scene o-- IEntity
+    Scene o-- ILight
+
+    class Ray {
+        +getOrigin() : const Point3d&
+        +getDirection() : const Vector3d&
+        +at(double t) : Point3d
+    }
+    class HitRecord <<struct>> {
+        +point : Point3d
+        +normal : Vector3d
+        +t, u, v : double
+        +frontFace : bool
+        +material : const IMaterial*
+        +setFrontFace(const Ray&, const Vector3d& outwardNormal)
+    }
+    class Color {
+        +r(), g(), b() : double
+        +ir(), ig(), ib() : uint8_t
+        +clamp()
+        +gammaCorrect(double gamma = 2.0)
+    }
+    note bottom of Color
+    Stored in [0.0; 1.0],
+    ir(), ig(), ib() return [0, 255]
+    end note
+
+    interface IRenderer {
+        +render(const Scene&, Canva&) : future<void>
+    }
+    class DefaultRenderer {
+        +DefaultRenderer(const CLIManager&)
+        +render(const Scene&, Canva&) : future<void>
+    }
+    note bottom of DefaultRenderer
+    Monte Carlo path tracing, 32x32 tiles
+    shared by all cores through an atomic index
+    end note
+    class Canva {
+        +getPixel(uint16_t x, uint16_t y) : Color
+        +getWidth() : uint16_t
+        +getHeight() : uint16_t
+    }
+    IRenderer <|.. DefaultRenderer
+    IRenderer ..> Scene
+    IRenderer ..> Canva
+    CoreEngine *-- Canva
 }
 
-Logger ..> LevelPower
-Logger ..> Level
-class Logger {
-    +Logger(std::ostream &stream, std::string context, LevelPower minLevel = DEFAULT_LEVEL.getLevelPower());
-    +Logger(std::ostream &stream, LevelPower minLevel = DEFAULT_LEVEL.getLevelPower());
-
-    +std::ostream &log(const Level &level);
-    +std::ostream &debug();
-    +std::ostream &info();
-    +std::ostream &warn();
-    +std::ostream &error();
-
-    +void setLevel(LevelPower level);
+package plugins {
+    class "PrimitivesPlugin, MaterialsPlugin,\nLightsPlugin, TexturesPlugin, SfmlPlugin" as Plugins <<plugins/*PL, one .so each>>
+    class "primitivesPL" as Entities <<IEntity implementations>> {
+        SphereEntity
+        PlaneEntity
+        CylinderEntity
+        LimitedCylinderEntity
+        ConeEntity
+        LimitedConeEntity
+        TorusEntity
+        TriangleEntity
+        MobiusEntity
+    }
+    class "materialsPL" as Materials <<IMaterial implementations>> {
+        FlatMaterial
+        MirrorMaterial
+        GlassMaterial
+        TransparentMaterial
+    }
+    class "lightsPL" as Lights <<ILight implementations>> {
+        GlobalLight
+        PointLight
+    }
+    class "texturesPL, SfmlPL" as Textures <<ITexture implementations>> {
+        ColorTexture
+        CheckerTexture
+        ImageTexture (SfmlPL)
+    }
+    class GUI <<SfmlPL>> {
+        SFML preview window,
+        drawn on the main thread
+    }
+    note bottom of Entities
+    Each class comes with its own
+    factory (SphereEntityFactory...)
+    registered by name in load().
+    end note
 }
 
-class Vector3D {
-    ..Getters..
-    +double getX() const;
-    +double getY() const;
-    +double getZ() const;
-    ..Setters..
-    +void setX(double x);
-    +void setY(double y);
-    +void setZ(double z);
+IPlugin <|.. Plugins
+IEntity <|.. Entities
+IMaterial <|.. Materials
+ILight <|.. Lights
+ITexture <|.. Textures
+GUI ..> IEngineAPI
+
+package math {
+    class "Vector3X<T>, Point3X<T>" as Vectors <<Vector3d, Point3d>>
+    class Interval
+    class AABB
+    class MatrixTransformation {
+        +inverse() : MatrixTransformation
+        +{static} translation(const Vector3d&)
+        +{static} rotationX(double radians)
+        +{static} scale(const Vector3d&)
+        +{static} shear(const Vector3d&, const Vector3d&, const Vector3d&)
+    }
+    class PolySolver {
+        +{static} solveQuadratic(a, b, c) : vector<double>
+        +{static} solveCubic(a, b, c) : vector<double>
+        +{static} solveQuartic(a, b, c, d) : vector<double>
+    }
+    AABB ..> Interval
+}
+Entities ..> PolySolver : torus
+Entities ..> MatrixTransformation
+
+package cli {
+    class CLIManager {
+        +registerConfigOption(const CLIOption&)
+        +parse(const vector<string>&) : bool
+        +hasConfig(const string& key) : bool
+        +getConfig(const string& key) : const CLIOptionConfig&
+        +printHelp(ostream&)
+    }
+}
+CoreEngine *-- CLIManager
+
+package logger {
+    class Logger {
+        +log(const Level&) : ostream&
+        +debug(), info(), warning(), error() : ostream&
+        +setLevel(LevelPower)
+    }
+    class Level {
+        +getName() : const string&
+        +getLevelPower() : LevelPower
+        +getColor() : const optional<Color>&
+    }
+    Logger ..> Level
 }
 
-class Point3D {
-    ..Getters..
-    +double getX() const;
-    +double getY() const;
-    +double getZ() const;
-    ..Setters..
-    +void setX(double x);
-    +void setY(double y);
-    +void setZ(double z);
-}
-
-class Color {
-    ..Getters..
-    +double getR() const;
-    +double getG() const;
-    +double getB() const;
-    ..Setters..
-    +void setR(double r);
-    +void setG(double g);
-    +void setB(double b);
-    ..Others..
-    +std::uint8_t ir() const;
-    +std::uint8_t ig() const;
-    +std::uint8_t ib() const;
-    +void correctGamma(double gamma = 2.0);
-    +void clamp()
-}
-note right of Color
-The color is stored as values in the <b>[0.0; 1.0]</b> range.
-<u>r()</u>, <u>g()</u>, <u>b()</u> methods return values in this range.
-
-<u>ir()</u>, <u>ig()</u>, <u>ib()</u> methods return values in the <b>[0, 255]</b>.
-<u>correctgamma</u> is a utility function to rectify gamma on the color.
-<u>clamp</u> clamp the color in the range <b>[0.0; 1.0]</b>.
-end note
-
-class RayCollision  <<struct>> {
-    +Point3D hitPoint;
-    +Vector3D vecNormal;
-    +double t;
-    +bool isFrontFace;
-
-    +void setFrontFace(const Ray &ray, const Vector3D &outwardNormal);
-}
-
-class Ray {
-    +Ray(const Point3D &origin, const Vector3D &direction);
-    ..Getters..
-    +const Point3D &getOrigin() const;
-    +const Vector3D &getDirection() const;
-    ..Setters..
-    +void setOrigin(const Point3D &origin);
-    +void setDirection(const Vector3D &direction);
-    ..Others..
-    +Point3D at(double t) const;
-}
-
-interface IEntity {
-    +bool hit(const Ray &ray, const Interval &interval, RayCollision &result) const;
-}
-
-IEntityFactory ..> IEntity
-interface IEntityFactory {
-    +std::unique_ptr<IEntity> build(const ConfigNode &config) const;
-}
-
-
-IEntity <|-- SphereEntity
-class SphereEntity {
-
-}
-
-IEntity <|-- ConeEntity
-Class ConeEntity {
-
-}
-
-IEntity <|-- MeshEntity
-Class MeshEntity {
-
-}
-
-interface IMaterial {
-
-}
-
-IMaterialFactory ..> IMaterial
-interface IMaterialFactory {
-    +std::unique_ptr<IMaterial> build(const ConfigNode &config) const;
-}
-
-IMaterial <|-- GlassMaterial
-class GlassMaterial {
-
-}
-
-IMaterial <|-- MetalMaterial
-class MetalMaterial {
-
-}
-
-class Registry_T {
-    +void addToRegistry(const std::string &name, std::unique_ptr<T> obj);
-    +const T &get(const std::string &name) const;
-}
-
-Registries ..> Registry_T
-class Registries {
-    +const Registry<IMaterialFatory> getMaterialFactoryRegistry() const;
-    +const Registry<IEntityFactory> getEntityFactoryRegistry() const;
-    +const Registry<IRenderer> getRendererRegistry() const;
-}
-
-Class Light {
-
-}
-
-Scene ..> Light
-Scene ..> IEntity
-Class Scene {
-    +const std::vector<std::unique_ptr<IEntity>> &getEntities() const;
-    +const std::vector<std::unique_ptr<Light>> &getLights() const;
-}
-
-class Camera {
-    +const
-}
-
-class CLIManager {
-    +void registerOption(const std::string &key, const std::string &value);
-    +void parse(std::vector<std::string> params);
-    +const std::string &getValue(const std::string &key) const;
-
-    -std::unordered_map<std::string, std::string> _registry;
-}
-
-IPlugin ..> Registries
-IPlugin ..> CLIManager
-interface IPlugin {
-    void load(Registries &registries);
-    void initialize(const CLIManager &cliManager);
-}
-
-PluginLibrary ..> IPlugin
-class PluginLibrary {
-    +void load(const std::string &path);
-    +void unload();
-    +IPlugin &getInstance();
-    -void *getSymbol(const std::string &symbol);
-    -std::optional<std::unique_ptr<IPlugin>> _plugin;
-}
-
-
-CoreEngine ..> Registries
-CoreEngine ..> CLIManager
-CoreEngine ..> PluginLibrary
-class CoreEngine {
-    +void initialize();
-    +loadPlugins();
-    +run();
-    +const Registries &getRegistries() const;
-
-    -CLIManager _cliManager;
-    -Registries _registries;
-    -std::vector<PluginLibrary> pluginLibraries;
-}
-
+' Layout only: keep plugins, math, cli and logger below the core package.
+Registry -[hidden]-> Plugins
+Registry -[hidden]-> Entities
+Registry -[hidden]-> CLIManager
+Registry -[hidden]-> Logger
+Registry -[hidden]-> Vectors
 
 @enduml
